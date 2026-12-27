@@ -1,0 +1,18 @@
+# dry cloud: thin, small, a bit ragged
+_k = 0.016
+_v = 0.008
+_c = sphere(0.092, at=(0.02, 0.0, 0.012))
+  | smooth_add(sphere(0.064, at=(-0.095, -0.01, 0.004)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.055, at=(0.125, 0.012, -0.002)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.042, at=(-0.175, 0.015, -0.018)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.040, at=(0.185, -0.01, -0.022)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.030, at=(-0.230, -0.006, -0.022)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.030, at=(0.235, 0.008, -0.004)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.050, at=(-0.045, -0.06, -0.022)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.048, at=(0.07, 0.062, -0.020)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.030, at=(0.15, -0.055, -0.030)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.032, at=(-0.13, 0.058, -0.028)), _k, voxel_size=_v)
+cloud = _c | deform("noise", amount=0.008, scale=20, octaves=2, seed=4)
+  | smooth_intersect(box(0.8, 0.5, 0.4, at=(0, 0, 0.158)), 0.02, voxel_size=_v)
+  | scale(1, 1, 1.1) | move(0, 0, -0.033)
+  | mat("cloud_dry", color=(0.93, 0.87, 0.73), roughness=0.95)

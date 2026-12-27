@@ -1,0 +1,28 @@
+# plant_bloom: happy plant for the pot (z 0.20 .. 0.68), one big 8-petal flower facing -Y
+def _pet(L, W) = sheet([[(x*W*w, c*x*x + - 0.005*(1-abs(x*2) if abs(x) < 0.3 else 0) + b, v*L - (0.010 if (x == 0 and v == 1) else 0)) for x in [-1,-0.55,0,0.55,1]] for (v,w,c,b) in [(0,0.28,0.002,0),(0.3,0.80,0.013,-0.003),(0.62,1.05,0.020,-0.002),(0.86,0.92,0.016,0.004),(1,0.50,0.006,0.018)]], t=0.009) | subsurf(1) | smooth(70)
+def _leaf(L, W, d) = sheet([[(x*W*w, -d*v*v*v + 0.020*x*x*w, v*L) for x in [-1,-0.5,0,0.5,1]] for (v,w) in [(0,0.12),(0.25,0.82),(0.52,1.0),(0.80,0.66),(1,0.16)]], t=0.009) | subsurf(1) | smooth(70)
+def _line(r, pts) = sweep(circle2d(r, segs=4), pts)
+def _ribs(L, W, d) = [sweep(circle2d(0.0045, segs=5), [(0, -d*v*v*v + 0.005, v*L) for v in [0,0.3,0.6,0.86]], cap="round", scales=[1.2,1,0.7,0.35])] + [_line(0.0024, [(0, -d*v*v*v + 0.005, v*L), (s*W*0.34, -d*v*v*v + 0.0065, v*L + L*0.08), (s*W*0.60, -d*v*v*v + 0.0085, v*L + L*0.17)]) for v in [0.22,0.42,0.6] for s in [-1,1]]
+
+stem = sweep(circle2d(0.0135, segs=10), bezier([(0,0,0.198),(0.045,0.01,0.32),(-0.03,0.035,0.45),(0,0.0,0.548)], segs=14), cap="round", scale_end=0.9) | smooth(60) | mat("stem_green", color=(0.40,0.62,0.24), roughness=0.65)
+
+# head: built facing +Z, then tipped toward the viewer
+_C = (0, -0.035, 0.557)
+petals = [_pet(0.108 + 0.003*sin(k*2.4), 0.043) | move(0, 0, 0.014 + 0.0012*k) | rot(80 - 5*(k%2),0,k*45 + 22.5) for k in range(8)] | rot(68,0,0) | move(0,-0.035,0.557) | mat("petal_main", color=(0.99,0.46,0.34), roughness=0.5)
+_dome = sphere(0.033, segs=16, rings=8) | scale(1,1,0.6) | move(0,0,0.012)
+centre = _dome | rot(68,0,0) | move(0,-0.035,0.557) | smooth(180) | mat("petal_centre", color=(0.99,0.74,0.16), roughness=0.75)
+_beads = [icosphere(0.0075, subdiv=0) | rot(7*i, 11*i, 0) | move(0.031*sqrt((i+0.5)/22)*cos(i*2.39996), 0.031*sqrt((i+0.5)/22)*sin(i*2.39996), 0.016 + 0.020*sqrt(1-(i+0.5)/26)) for i in range(22)]
+beads = _beads | rot(68,0,0) | move(0,-0.035,0.557) | smooth(180) | mat("petal_bead", color=(1.0,0.84,0.28), roughness=0.7)
+_st = [_line(0.0024, [(0.030*cos(k*pi/6), 0.030*sin(k*pi/6), 0.014), (0.045*cos(k*pi/6), 0.045*sin(k*pi/6), 0.035)]) for k in range(12)] + [icosphere(0.0065, subdiv=0) | rot(9*k,0,0) | move(0.046*cos(k*pi/6), 0.046*sin(k*pi/6), 0.037) for k in range(12)]
+stamens = _st | rot(68,0,0) | move(0,-0.035,0.557) | smooth(180) | mat("petal_stamen", color=(0.90,0.42,0.12), roughness=0.7)
+_cup = sphere(0.031, segs=12, rings=7) | scale(1,1,0.8) | move(0,0,-0.006)
+_sep = [sweep(circle2d(0.0095, segs=6), [(0,0,-0.012), (0,-0.034,-0.004), (0,-0.064,0.014)], cap="round", scales=[1,0.8,0.12]) | rot(0,0,k*72 + 36) for k in range(5)]
+sepals = _sep | rot(68,0,0) | move(0,-0.035,0.557) | mat("leaf_sepal", color=(0.30,0.52,0.20), roughness=0.7)
+calyx = _cup | rot(68,0,0) | move(0,-0.035,0.557) | smooth(80) | mat("stem_calyx", color=(0.36,0.56,0.22), roughness=0.7)
+
+# four fresh leaves: (length, half width, droop, tilt from vertical, azimuth, z, x, y)
+_A = [(0.185,0.062,0.050,66,60,0.268,0.014,0.0),(0.180,0.060,0.048,68,-66,0.312,0.012,0.008),(0.150,0.050,0.036,54,128,0.375,0.0,0.022),(0.130,0.043,0.028,50,-118,0.420,-0.008,0.020)]
+leaves = [_leaf(L,W,d) | rot(t,0,a) | move(x,y,z) for (L,W,d,t,a,z,x,y) in _A] | mat("leaf_green", color=(0.34,0.64,0.24), roughness=0.6)
+ribs = [_ribs(L,W,d) | rot(t,0,a) | move(x,y,z) for (L,W,d,t,a,z,x,y) in _A] | smooth(60) | mat("stem_light", color=(0.60,0.78,0.32), roughness=0.65)
+# two young sprout leaves at the foot
+shoots = [_leaf(0.070, 0.026, -0.004) | rot(32,0,a) | move(x,y,0.205) for (a,x,y) in [(15,0.008,-0.030),(195,-0.006,0.030),(95,0.034,0.0)]] | mat("leaf_young", color=(0.55,0.76,0.30), roughness=0.65)

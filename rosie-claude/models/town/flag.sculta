@@ -1,0 +1,6 @@
+units("m")
+# bunting flag: hangs down from the origin, 0.26 x 0.32 x 0.012
+_cloth = extrude2d(fillet2d([(-0.130,0.0,0.008),(0.0,-0.356,0.018),(0.130,0.0,0.008)], segs=5), -0.0048, 0.0048, plane="xz") | bevel(all, 0.0035, segs=2)
+# folded hem along the cord edge
+_hem = box(0.256, 0.012, 0.030) | bevel(all, 0.0055, segs=3) | move(0,0,-0.0150)
+flag = _cloth | add(_hem) | mat("cloth_flag", color=(0.86,0.30,0.27), roughness=0.85)

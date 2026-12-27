@@ -1,0 +1,32 @@
+# sunflower, 1.6 high: two petal rows, textured brown centre, heart leaves
+def _pet(L, W, c) = sheet([[(x*W*w, -0.011*x*x*w + (0.004 if x == 0 else 0) + c*v*v, v*L) for x in [-1,-0.5,0,0.5,1]] for (v,w) in [(0,0.45),(0.25,0.9),(0.5,1.05),(0.75,0.8),(0.9,0.55),(1,0.26)]], t=0.010) | smooth(75)
+def _leaf(L, W, d) = sheet([[(x*W*w, d*v*v + 0.030*x*x*w, v*L - b*abs(x)*L) for x in [-1,-0.55,0,0.55,1]] for (v,w,b) in [(0,0.55,0.13),(0.2,1.0,0.07),(0.46,0.93,0),(0.73,0.55,0),(1,0.04,0)]], t=0.012) | subsurf(1) | smooth(70)
+def _vein(r, pts) = sweep(circle2d(r, segs=4), pts)
+def _ribs(L, W, d) = [_vein(0.007, [(0, d*v*v + 0.008, v*L) for v in [0,0.3,0.6,0.88]])] + [_vein(0.0045, [(0, d*v*v + 0.008, v*L), (s*W*0.30, d*v*v + 0.012, v*L + L*0.09), (s*W*0.54, d*v*v + 0.018, v*L + L*0.17)]) for v in [0.14,0.37] for s in [-1,1]]
+
+_stem = sweep(circle2d(0.030, segs=9), bezier([(0,0,0.035),(0.07,0.02,0.45),(-0.05,0.07,1.0),(0,0.035,1.36)], segs=10), cap="round", scale_end=0.75)
+_pl = [(0.36,40,0.33,108),(0.60,-75,0.36,104),(0.82,80,0.34,100),(1.05,-38,0.27,96)]
+def _sx(z) = 0.035*sin(z*4.5)
+def _sy(z) = 0.025 + 0.012*sin(z*3)
+# petioles go from the stem out to each leaf base (azimuth 0 = leaf pointing -Y)
+def _bx(z, a) = _sx(z) + 0.11*sin(a*pi/180)
+def _by(z, a) = _sy(z) - 0.11*cos(a*pi/180)
+_pet_st = [sweep(circle2d(0.011, segs=6), [(_sx(z), _sy(z), z-0.05), ((_sx(z)+_bx(z,a))/2, (_sy(z)+_by(z,a))/2, z+0.012), (_bx(z,a), _by(z,a), z+0.03)]) for (z,a,L,t) in _pl]
+stem = [_stem] + _pet_st | smooth(60) | mat("stem_green", color=(0.40,0.57,0.24), roughness=0.75)
+leaves = [_leaf(L, L*0.52, -0.055) | rot(t,0,a) | move(_bx(z,a), _by(z,a), z+0.03) for (z,a,L,t) in _pl] | mat("leaf_green", color=(0.33,0.58,0.26), roughness=0.75)
+ribs = [_ribs(L, L*0.52, -0.055) | rot(t,0,a) | move(_bx(z,a), _by(z,a), z+0.03) for (z,a,L,t) in _pl] | mat("stem_light", color=(0.55,0.70,0.32), roughness=0.75)
+
+_back = [_pet(0.145 + 0.008*sin(k*2.7), 0.034, 0.010) | move(0, -0.010 - 0.005*(k%2), 0.098) | rot(0,k*27.69 + 13.8,0) for k in range(13)]
+_front = [_pet(0.135 + 0.007*sin(k*1.9), 0.033, -0.012) | move(0, -0.028 - 0.005*(k%2), 0.096) | rot(0,k*27.69,0) for k in range(13)]
+petals = _front | scale(1.17,1.17,1.17) | rot(-32,0,0) | move(0,-0.02,1.355) | mat("petal_main", color=(0.99,0.78,0.12), roughness=0.6)
+petals_back = _back | scale(1.17,1.17,1.17) | rot(-32,0,0) | move(0,-0.02,1.355) | mat("petal_back", color=(0.96,0.62,0.08), roughness=0.6)
+_disc = sphere(0.118, segs=16, rings=9) | scale(1,0.36,1) | move(0,-0.022,0)
+centre = _disc | scale(1.17,1.17,1.17) | rot(-32,0,0) | move(0,-0.02,1.355) | smooth(180) | mat("soil_centre", color=(0.30,0.16,0.08), roughness=0.9)
+def _ry(rr) = -0.022 - 0.0425*sqrt(max(0, 1 - (rr/0.118)*(rr/0.118)))
+_seeds = [icosphere(0.0118, subdiv=0) | rot(9*i, 13*i, 0) | move(0.075*sqrt((i+0.5)/20)*cos(i*2.39996), _ry(0.075*sqrt((i+0.5)/20)), 0.075*sqrt((i+0.5)/20)*sin(i*2.39996)) for i in range(20)]
+seeds = _seeds | scale(1.17,1.17,1.17) | rot(-32,0,0) | move(0,-0.02,1.355) | smooth(180) | mat("soil_seed", color=(0.45,0.26,0.10), roughness=0.85)
+_rim = [icosphere(0.0140 + 0.001*(k%3), subdiv=0) | rot(17*k, 29*k, 0) | move(0.092*cos(k*2*pi/26), _ry(0.092) - 0.001*(k%2), 0.092*sin(k*2*pi/26)) for k in range(26)]
+pollen = _rim | scale(1.17,1.17,1.17) | rot(-32,0,0) | move(0,-0.02,1.355) | smooth(180) | mat("petal_pollen", color=(0.78,0.48,0.07), roughness=0.85)
+_cup = sphere(0.10, segs=12, rings=7) | scale(1,0.5,1) | move(0,0.022,0)
+_bract = [_pet(0.085, 0.028, -0.02) | move(0, 0.020 + 0.005*(k%2), 0.085) | rot(0,k*40 + 9,0) for k in range(9)]
+bracts = [_cup] + _bract | scale(1.17,1.17,1.17) | rot(-32,0,0) | move(0,-0.02,1.355) | mat("leaf_bract", color=(0.30,0.50,0.20), roughness=0.75)

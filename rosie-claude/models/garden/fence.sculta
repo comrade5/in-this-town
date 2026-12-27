@@ -1,0 +1,9 @@
+# white picket fence section, 1.2 wide, 0.92 high; front faces -Y
+_white = (0.93, 0.91, 0.85)
+_prof = [(-0.062, 0.02), (0.062, 0.02), (0.062, 0.835), (0.055, 0.875), (0.034, 0.907), (0.0, 0.92), (-0.034, 0.907), (-0.055, 0.875), (-0.062, 0.835)]
+_p = extrude2d(_prof, -0.024, 0.024, plane="xz") | bevel(sharp, 0.012, segs=3) | mat("wood_white", color=_white, roughness=0.7)
+pickets = inst(_p, at=[(-0.502, -0.022, 0.0), (-0.301, -0.022, -0.012), (-0.100, -0.022, -0.004), (0.100, -0.022, -0.016), (0.301, -0.022, -0.002), (0.502, -0.022, -0.010)], rot=[(0, 0.9, 0), (0, -0.7, 0), (0, 0.4, 0), (0, -1.1, 0), (0, 0.8, 0), (0, -0.5, 0)])
+rail_low = box(1.2, 0.05, 0.085, at=(0, 0.024, 0.24)) | bevel(all, 0.016, segs=3) | mat("wood_white", color=_white, roughness=0.7)
+rail_top = box(1.2, 0.05, 0.085, at=(0, 0.024, 0.66)) | bevel(all, 0.016, segs=3) | mat("wood_white", color=_white, roughness=0.7)
+_n = sphere(0.011, segs=10, rings=6) | mat("metal_iron", color=(0.24, 0.23, 0.24), metallic=0.8, roughness=0.5)
+nails = inst(_n, at=[(x, -0.047, z) for x in [-0.502, -0.301, -0.1, 0.1, 0.301, 0.502] for z in [0.24, 0.66]])

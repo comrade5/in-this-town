@@ -1,0 +1,19 @@
+# secrets and private recordings
+.env
+voice/
+
+# large tools, downloaded separately
+blender/
+sculta/
+node_modules/
+
+# made by the scripts
+film.log
+sheet-*.jpg
+still-*.jpg
+compare/
+frames/
+old/
+previous-*.py
+__pycache__/
+models/**/*.png

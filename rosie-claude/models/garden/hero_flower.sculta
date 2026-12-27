@@ -1,0 +1,67 @@
+# hero_flower: cosmos for the close-up, 0.9 high. 10 cupped petals in two layers, ~60 centre beads
+_cols = [-1,-0.78,-0.52,-0.25,0,0.25,0.52,0.78,1]
+_rows = [(0,0.16),(0.10,0.28),(0.24,0.54),(0.40,0.80),(0.56,0.96),(0.70,1.03),(0.81,0.99),(0.90,0.87),(1,0.64)]
+# x across, v along. cup = edges up, rise = lengthwise scoop, curl = tip rolling back
+def _pet(L, W, cup, rise, curl) = sheet([[(x*W*w, cup*x*x*w - 0.0085*(1-4*abs(x) if abs(x) < 0.25 else 0)*sin(pi*v) + 0.0036*cos(x*4*pi)*sin(pi*v) + rise*sin(pi*v*0.62) - curl*v*v*v*v*v, v*L + v*v*v*v*v*v*(-0.0028*cos(4*pi*x) - (0.008 if x == 0 else 0) - 0.005*x*x*x*x)) for x in _cols] for (v,w) in _rows], t=0.0075) | subsurf(1) | smooth(75)
+
+_T = 38
+_Cy = -0.055
+_Cz = 0.741
+
+_outer = [_pet(0.178 + 0.005*sin(k*2.3), 0.084, 0.030, -0.012, 0.042) | rot(0, 3*sin(k*1.9), 0) | move(0, 0, 0.012 + 0.0011*k) | rot(73 + 4*sin(k*2.9),0,k*72 + 4) for k in range(5)]
+petals = _outer | rot(_T,0,0) | move(0,_Cy,_Cz) | mat("petal_main", color=(0.95,0.40,0.64), roughness=0.5)
+_inner = [_pet(0.142 + 0.004*sin(k*3.7), 0.064, 0.028, -0.006, 0.032) | rot(0, 4*sin(k*2.7), 0) | move(0, 0, 0.022 + 0.0011*k) | rot(51 + 4*sin(k*1.7),0,k*72 + 40) for k in range(5)]
+petals_inner = _inner | rot(_T,0,0) | move(0,_Cy,_Cz) | mat("petal_inner", color=(0.96,0.51,0.71), roughness=0.5)
+
+# throat: a darker tongue at the foot of every petal
+_tongue = sheet([[(x*0.022*w, 0.006*x*x, v*0.068) for x in [-1,-0.4,0.4,1]] for (v,w) in [(0,0.5),(0.4,1.0),(0.75,0.7),(1,0.2)]], t=0.004) | subsurf(1) | smooth(75)
+throat = [_tongue | move(0,-0.0045,0.025 + 0.0007*k) | rot(49.5 + 4*sin(k*1.7),0,k*72 + 40) for k in range(5)] | rot(_T,0,0) | move(0,_Cy,_Cz) | mat("petal_throat", color=(0.80,0.18,0.46), roughness=0.55)
+
+# domed centre: cushion plus 60 little beads
+_cush = sphere(0.046, segs=20, rings=10) | scale(1,1,0.62) | move(0,0,0.022)
+cushion = _cush | rot(_T,0,0) | move(0,_Cy,_Cz) | smooth(180) | mat("petal_centre", color=(0.90,0.56,0.08), roughness=0.75)
+def _rr(i) = 0.046*sqrt((i+0.5)/62)
+def _zz(i) = 0.022 + 0.0285*sqrt(1 - 0.96*(i+0.5)/62)
+_b1 = [icosphere(0.0071, subdiv=1) | move(_rr(i)*cos(i*2.39996), _rr(i)*sin(i*2.39996), _zz(i) + 0.002) for i in range(36)]
+beads = _b1 | rot(_T,0,0) | move(0,_Cy,_Cz) | smooth(180) | mat("petal_bead", color=(1.0,0.80,0.16), roughness=0.65)
+_b2 = [icosphere(0.0066, subdiv=1) | move(_rr(i)*cos(i*2.39996), _rr(i)*sin(i*2.39996), _zz(i)) for i in range(36,62)]
+beads_rim = _b2 | rot(_T,0,0) | move(0,_Cy,_Cz) | smooth(180) | mat("petal_bead_rim", color=(0.97,0.66,0.08), roughness=0.65)
+
+# stamens with pollen tips around the dome
+def _sa(k) = k*360/18 + 7
+def _sr(k) = 0.053 + 0.006*(k%2)
+def _sh(k) = 0.069 + 0.009*(k%2)
+_fil = [sweep(circle2d(0.0022, segs=5), [(0.040*cos(_sa(k)*pi/180), 0.040*sin(_sa(k)*pi/180), 0.020), (0.045*cos(_sa(k)*pi/180), 0.045*sin(_sa(k)*pi/180), 0.048), (_sr(k)*cos(_sa(k)*pi/180), _sr(k)*sin(_sa(k)*pi/180), _sh(k))]) for k in range(18)]
+filaments = _fil | rot(_T,0,0) | move(0,_Cy,_Cz) | smooth(70) | mat("petal_filament", color=(0.98,0.74,0.30), roughness=0.6)
+_anth = [icosphere(0.0058, subdiv=1) | scale(1,1,1.35) | move(_sr(k)*cos(_sa(k)*pi/180), _sr(k)*sin(_sa(k)*pi/180), _sh(k) + 0.002) for k in range(18)]
+anthers = _anth | rot(_T,0,0) | move(0,_Cy,_Cz) | smooth(180) | mat("petal_anther", color=(0.62,0.24,0.10), roughness=0.75)
+
+# calyx and sepals behind the head
+_cup = sphere(0.040, segs=18, rings=10) | scale(1,1,0.85) | move(0,0,-0.012)
+calyx = _cup | rot(_T,0,0) | move(0,_Cy,_Cz) | smooth(80) | mat("stem_calyx", color=(0.38,0.57,0.24), roughness=0.7)
+_sep = [sweep(circle2d(0.0125, segs=8), [(0,-0.012,-0.030), (0,-0.048,-0.022), (0,-0.080,-0.002), (0,-0.108,0.006)], cap="round", scales=[0.9,1,0.6,0.08]) | rot(0,0,k*45 + 12) for k in range(8)]
+sepals = _sep | rot(_T,0,0) | move(0,_Cy,_Cz) | smooth(60) | mat("leaf_sepal", color=(0.31,0.52,0.21), roughness=0.7)
+
+# stem, side stem and bud
+_st = sweep(circle2d(0.017, segs=14), bezier([(0,0,0.018),(-0.07,0.035,0.28),(0.05,0.045,0.56),(0,-0.033,0.724)], segs=24), cap="round", scale_end=0.9)
+_side = sweep(circle2d(0.0095, segs=8), bezier([(-0.014,0.022,0.33),(0.09,0.03,0.40),(0.175,0.015,0.50),(0.172,0.0,0.590)], segs=14), cap="round", scale_end=0.85)
+stem = [_st, _side] | smooth(60) | mat("stem_green", color=(0.43,0.61,0.27), roughness=0.7)
+_bud = revolve([(0,0),(0.026,0.010),(0.038,0.038),(0.031,0.068),(0.014,0.090),(0,0.100)], segs=20) | rot(10,8,0) | move(0.172,0.0,0.592)
+bud = _bud | smooth(60) | mat("petal_bud", color=(0.87,0.27,0.54), roughness=0.55)
+_bpet = sheet([[(x*0.032*w, 0.011*x*x*w - 0.012*v*v*v, v*0.090) for x in [-1,-0.5,0,0.5,1]] for (v,w) in [(0,0.4),(0.35,0.95),(0.7,0.85),(1,0.4)]], t=0.007) | subsurf(1) | smooth(75)
+_bp = [_bpet | move(0,0,0.008) | rot(19 + 1.5*k,0,k*120 + 30) for k in range(3)]
+bud_petals = _bp | rot(10,8,0) | move(0.172,0.0,0.594) | mat("petal_bud_light", color=(0.95,0.45,0.66), roughness=0.55)
+_bs = [sweep(circle2d(0.0090, segs=6), [(0,-0.004,-0.004), (0,-0.034,0.014), (0,-0.042,0.044), (0,-0.036,0.070)], cap="round", scales=[1,0.9,0.55,0.08]) | rot(0,0,k*72) for k in range(5)] + [sphere(0.022, segs=12, rings=8) | move(0,0,0.006)]
+bud_sepals = _bs | rot(10,8,0) | move(0.172,0.0,0.592) | smooth(60) | mat("leaf_budsepal", color=(0.34,0.55,0.23), roughness=0.7)
+
+# three deeply cut leaves with a middle vein
+_lr = [(0,0.10),(0.12,0.22),(0.24,0.90),(0.33,0.45),(0.47,1.0),(0.57,0.46),(0.70,0.74),(0.79,0.34),(0.90,0.36),(1,0.12)]
+def _fy(v, d) = -d*v*v*v
+def _leaf(L, W, d) = sheet([[(x*W*w, _fy(v,d) + 0.018*x*x*w, v*L + abs(x)*w*0.20*L*(1-v)) for x in [-1,-0.5,0,0.5,1]] for (v,w) in _lr], t=0.008) | subsurf(1) | smooth(70)
+def _mid(L, d) = sweep(circle2d(0.0060, segs=8), [(0, _fy(v,d) + 0.0042, v*L) for v in [0,0.2,0.4,0.6,0.75,0.9]], cap="round", scales=[1.2,1.05,0.85,0.65,0.45,0.25])
+def _sv(L, W, d, v, w, s) = sweep(circle2d(0.0030, segs=5), [(0, _fy(v-0.12,d) + 0.0045, (v-0.12)*L), (s*W*w*0.34, _fy(v-0.04,d) + 0.0052, (v-0.04)*L + L*0.035), (s*W*w*0.66, _fy(v+0.02,d) + 0.0085, (v+0.02)*L + L*0.10*(1-v))], scales=[1,0.7,0.3])
+def _svs(L, W, d) = [_sv(L,W,d,v,w,s) for (v,w) in [(0.26,0.85),(0.49,0.94),(0.71,0.70)] for s in [-1,1]]
+_LA = [(0.255,0.084,0.065,80,62,-0.030,0.012,0.200),(0.270,0.086,0.070,84,-68,0.012,0.026,0.300),(0.200,0.066,0.048,70,-34,0.010,0.012,0.455)]
+leaves = [_leaf(L,W,d) | rot(t,0,a) | move(x,y,z) for (L,W,d,t,a,x,y,z) in _LA] | mat("leaf_green", color=(0.33,0.60,0.27), roughness=0.65)
+midribs = [_mid(L,d) | rot(t,0,a) | move(x,y,z) for (L,W,d,t,a,x,y,z) in _LA] | smooth(60) | mat("stem_light", color=(0.60,0.76,0.34), roughness=0.65)
+veins = [_svs(L,W,d) | rot(t,0,a) | move(x,y,z) for (L,W,d,t,a,x,y,z) in _LA] | smooth(60) | mat("stem_vein", color=(0.52,0.71,0.32), roughness=0.65)

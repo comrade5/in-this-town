@@ -1,0 +1,136 @@
+# tall: older woman, silver hair with high bun, round-cornered glasses, plum coat, cream jabot, buckle shoes
+# rig: Z up, front -Y, left +X (scaled taller by the renderer)
+
+# ---- helpers ----
+# limb with rounded top corners and half-round bottom (pivot at zc), extruded along X
+def _hang(x, w, d, ztop, zc, rt) = extrude2d([(d/2*cos(pi+pi*i/12), zc+d/2*sin(pi+pi*i/12)) for i in range(13)] + [(d/2-rt+rt*cos(pi/8*i), ztop-rt+rt*sin(pi/8*i)) for i in range(5)] + [(rt-d/2+rt*cos(pi/2+pi/8*i), ztop-rt+rt*sin(pi/2+pi/8*i)) for i in range(5)], x-w/2, x+w/2, plane="yz")
+# limb with half-round top (pivot at zc) and flat bottom
+def _knee(x, w, d, zc, zbot) = extrude2d([(d/2*cos(pi*i/12), zc+d/2*sin(pi*i/12)) for i in range(13)] + [(-d/2, zbot), (d/2, zbot)], x-w/2, x+w/2, plane="yz")
+def _rbox(x, y, z, sx, sy, sz, r) = box(sx, sy, sz, at=(x, y, z)) | bevel(all, r, segs=3)
+def _lp(z, w, d, r, cx=0, cy=0) = (z, rect2d(w, d, at=(cx, cy), r=r, segs=6))
+
+# ---- head ----
+head = _rbox(0, 0, 1.582, 0.49, 0.43, 0.404, 0.044) | mat("skin_face", color=(0.91, 0.71, 0.59), roughness=0.62) | group("Head")
+neck = cyl(0.095, 0.08, segs=20, at=(0, 0, 1.375)) | mat("skin_face", color=(0.91, 0.71, 0.59), roughness=0.62) | group("Chest")
+nose = sphere(0.025, segs=20, at=(0, -0.225, 1.512)) | mat("skin_nose", color=(0.89, 0.60, 0.51), roughness=0.55) | group("Head")
+ear_l = _rbox(0.252, -0.015, 1.525, 0.05, 0.07, 0.10, 0.02) | mat("skin_face", color=(0.91, 0.71, 0.59), roughness=0.62) | group("Head")
+ear_r = _rbox(-0.252, -0.015, 1.525, 0.05, 0.07, 0.10, 0.02) | mat("skin_face", color=(0.91, 0.71, 0.59), roughness=0.62) | group("Head")
+earring_l = sphere(0.022, segs=14, at=(0.276, -0.03, 1.468)) | mat("metal_pearl", color=(0.95, 0.91, 0.85), metallic=0.25, roughness=0.22) | group("Head")
+earring_r = sphere(0.022, segs=14, at=(-0.276, -0.03, 1.468)) | mat("metal_pearl", color=(0.95, 0.91, 0.85), metallic=0.25, roughness=0.22) | group("Head")
+
+# glasses
+def _rim(s) = extrude2d(rect2d(0.154, 0.124, at=(s*0.106, 1.555), r=0.042, segs=6), -0.246, -0.228, holes=[rect2d(0.118, 0.090, at=(s*0.106, 1.555), r=0.028, segs=6)], plane="xz") | bevel(sharp, 0.004, segs=2)
+def _temple(s) = tube([(s*0.178, -0.236, 1.578), (s*0.235, -0.232, 1.580), (s*0.266, -0.205, 1.578), (s*0.281, -0.05, 1.565), (s*0.281, -0.005, 1.540)], r=0.0085)
+glasses_l = _rim(1) | add(_temple(1)) | mat("metal_frame", color=(0.16, 0.09, 0.11), metallic=0.35, roughness=0.3) | group("Head")
+glasses_r = _rim(-1) | add(_temple(-1)) | mat("metal_frame", color=(0.16, 0.09, 0.11), metallic=0.35, roughness=0.3) | group("Head")
+glasses_bridge = tube(bezier([(-0.036, -0.238, 1.573), (-0.012, -0.256, 1.592), (0.012, -0.256, 1.592), (0.036, -0.238, 1.573)], segs=10), r=0.0075)
+  | mat("metal_frame", color=(0.16, 0.09, 0.11), metallic=0.35, roughness=0.3) | group("Head")
+
+# silver hair: cap, swept waves, back and high bun
+hair_cap = loft([_lp(1.722, 0.530, 0.472, 0.085, cy=0.004), _lp(1.792, 0.540, 0.482, 0.11, cy=0.006), _lp(1.832, 0.490, 0.440, 0.14, cy=0.010), _lp(1.852, 0.360, 0.330, 0.12, cy=0.015)])
+  | bevel(sharp, 0.022, segs=3) | smooth(50) | mat("hair_silver", color=(0.72, 0.72, 0.78), roughness=0.55) | group("Head")
+def _wave(pts, sc) = sweep(circle2d(0.040, segs=14), bezier(pts, segs=14), scales=sc, cap="round")
+hair_fringe = union([
+  _wave([(0.085, -0.205, 1.800), (0.010, -0.240, 1.775), (-0.13, -0.250, 1.735), (-0.245, -0.185, 1.710)], [0.7, 1.05, 0.95, 0.65]),
+  _wave([(0.055, -0.190, 1.825), (-0.05, -0.215, 1.828), (-0.17, -0.205, 1.795), (-0.262, -0.120, 1.750)], [0.6, 0.95, 0.9, 0.6]),
+  _wave([(0.085, -0.205, 1.800), (0.150, -0.238, 1.775), (0.215, -0.220, 1.735), (0.260, -0.140, 1.710)], [0.7, 1.0, 0.95, 0.65])])
+  | mat("hair_silver_light", color=(0.85, 0.85, 0.89), roughness=0.5) | group("Head")
+def _side(s) = union([_rbox(s*0.247, 0.105, 1.640, 0.064, 0.220, 0.230, 0.030),
+  _rbox(s*0.245, -0.100, 1.690, 0.052, 0.085, 0.105, 0.024),
+  sphere(0.050, segs=14, at=(s*0.242, 0.075, 1.525)),
+  sweep(circle2d(0.027, segs=12), bezier([(s*0.248, -0.120, 1.735), (s*0.290, -0.030, 1.690), (s*0.288, 0.080, 1.660), (s*0.245, 0.200, 1.640)], segs=14), scales=[0.6, 1.0, 0.95, 0.6], cap="round"),
+  sweep(circle2d(0.025, segs=12), bezier([(s*0.246, -0.100, 1.790), (s*0.288, 0.000, 1.765), (s*0.285, 0.100, 1.735), (s*0.235, 0.210, 1.720)], segs=14), scales=[0.6, 1.0, 0.95, 0.6], cap="round")])
+hair_l = _side(1) | mat("hair_silver", color=(0.72, 0.72, 0.78), roughness=0.55) | group("Head")
+hair_r = _side(-1) | mat("hair_silver", color=(0.72, 0.72, 0.78), roughness=0.55) | group("Head")
+hair_back = loft([_lp(1.490, 0.370, 0.070, 0.03, cy=0.212), _lp(1.565, 0.500, 0.090, 0.04, cy=0.214), _lp(1.745, 0.515, 0.080, 0.035, cy=0.212)])
+  | bevel(sharp, 0.028, segs=3) | mat("hair_silver", color=(0.72, 0.72, 0.78), roughness=0.55) | group("Head")
+_roll = sphere(0.055, segs=14) | mat("hair_silver", color=(0.72, 0.72, 0.78), roughness=0.55)
+hair_rolls = inst(_roll, at=[(-0.15+0.10*i, 0.218, 1.535+0.012*(i%2)) for i in range(4)], group="Head", name="hair_roll")
+bun = sphere(1, segs=30) | scale(0.122, 0.118, 0.108) | move(0, 0.050, 1.928) | mat("hair_silver", color=(0.72, 0.72, 0.78), roughness=0.55) | group("Head")
+def _rope(k, z0, amp, ph) = sweep(circle2d(0.024, segs=10), [(k*0.118*cos(2*pi*i/36), 0.050+k*0.114*sin(2*pi*i/36), z0+amp*sin(2*pi*i/36+ph)) for i in range(36)], closed=true)
+bun_coil = union([_rope(1.00, 1.905, 0.040, 0.3), _rope(0.90, 1.962, 0.028, 2.6)]) | mat("hair_silver_light", color=(0.85, 0.85, 0.89), roughness=0.5) | group("Head")
+bun_top = sphere(1, segs=22) | scale(0.058, 0.056, 0.036) | move(0, 0.050, 2.032) | mat("hair_silver", color=(0.72, 0.72, 0.78), roughness=0.55) | group("Head")
+bun_base = torus(0.092, 0.024, segs=36, rings=10, at=(0, 0.048, 1.853)) | mat("hair_silver", color=(0.72, 0.72, 0.78), roughness=0.55) | group("Head")
+def _strand(x, z) = sweep(circle2d(0.024, segs=10), bezier([(x, -0.190, 1.832), (x*1.05, -0.08, z+0.030), (x*0.85, 0.10, z+0.012), (x*0.45, 0.17, 1.845)], segs=14), scales=[0.5, 1.0, 0.9, 0.5], cap="round")
+hair_strands = union([_strand(x, 1.840) for x in [-0.165, -0.095, 0.150]] + [_strand(x, 1.845) for x in [0.085]])
+  | mat("hair_silver_light", color=(0.85, 0.85, 0.89), roughness=0.5) | group("Head")
+hair_pin = tube([(-0.165, 0.02, 1.895), (0.165, 0.01, 1.985)], r=0.010) | add(sphere(0.026, segs=14, at=(0.168, 0.01, 1.986)))
+  | mat("metal_gold", color=(0.93, 0.70, 0.22), metallic=0.85, roughness=0.28) | group("Head")
+
+# ---- torso: plum coat ----
+coat = loft([_lp(0.855, 0.556, 0.300, 0.055), _lp(1.02, 0.546, 0.292, 0.055), _lp(1.22, 0.560, 0.304, 0.065), _lp(1.32, 0.560, 0.300, 0.08), _lp(1.385, 0.495, 0.255, 0.095)])
+  | bevel(sharp, 0.022, segs=3) | mat("cloth_coat", color=(0.47, 0.17, 0.38), roughness=0.82) | group("Chest")
+blouse = extrude2d([(-0.108, 1.388), (-0.010, 1.085), (0.010, 1.085), (0.108, 1.388)], -0.163, -0.135, plane="xz") | bevel(all, 0.005, segs=2)
+  | mat("cloth_blouse", color=(0.95, 0.89, 0.75), roughness=0.7) | group("Chest")
+def _ruf(z, w, h, y) = extrude2d([(-w*0.28, z+h), (w*0.28, z+h), (w/2, z+h*0.12), (w*0.31, z), (w*0.16, z+h*0.14), (0, z-h*0.04), (-w*0.16, z+h*0.14), (-w*0.31, z), (-w/2, z+h*0.12)], y-0.011, y+0.011, plane="xz") | bevel(all, 0.006, segs=2)
+jabot = union([_ruf(1.150, 0.092, 0.100, -0.170), _ruf(1.212, 0.122, 0.092, -0.181), _ruf(1.272, 0.150, 0.082, -0.192)])
+  | mat("cloth_blouse_light", color=(0.98, 0.95, 0.86), roughness=0.65) | group("Chest")
+blouse_collar = _rbox(0, -0.010, 1.375, 0.235, 0.245, 0.052, 0.022) | mat("cloth_blouse_light", color=(0.98, 0.95, 0.86), roughness=0.65) | group("Chest")
+brooch = cyl(0.030, 0.022, segs=20, at=(0, -0.206, 1.352), axis=y) | bevel(sharp, 0.007, segs=2)
+  | mat("metal_gold", color=(0.93, 0.70, 0.22), metallic=0.85, roughness=0.28) | group("Chest")
+brooch_stone = sphere(0.015, segs=14, at=(0, -0.217, 1.352)) | mat("glass_amethyst", color=(0.45, 0.20, 0.70), roughness=0.1) | group("Chest")
+def _lapel(s) = extrude2d([(s*0.098, 1.390), (s*0.190, 1.352), (s*0.150, 1.300), (s*0.180, 1.268), (s*0.012, 1.070), (s*0.004, 1.092)], -0.178, -0.145, plane="xz") | bevel(all, 0.008, segs=2)
+lapel_l = _lapel(1) | mat("cloth_coat_dark", color=(0.34, 0.11, 0.28), roughness=0.75) | group("Chest")
+lapel_r = _lapel(-1) | mat("cloth_coat_dark", color=(0.34, 0.11, 0.28), roughness=0.75) | group("Chest")
+_btn = cyl(0.026, 0.022, segs=18, axis=y) | bevel(sharp, 0.008, segs=2) | mat("metal_gold", color=(0.93, 0.70, 0.22), metallic=0.85, roughness=0.28)
+coat_buttons = inst(_btn, at=[(0.030, -0.153, 1.030), (0.030, -0.156, 0.940)], group="Chest", name="coat_button")
+welt_l = _rbox(0.160, -0.148, 0.945, 0.125, 0.026, 0.030, 0.010) | mat("cloth_coat_dark", color=(0.34, 0.11, 0.28), roughness=0.75) | group("Chest")
+welt_r = _rbox(-0.160, -0.148, 0.945, 0.125, 0.026, 0.030, 0.010) | mat("cloth_coat_dark", color=(0.34, 0.11, 0.28), roughness=0.75) | group("Chest")
+
+# waist belt and split skirt of the coat
+belt = _rbox(0, 0, 0.868, 0.572, 0.318, 0.052, 0.018) | mat("cloth_coat_dark", color=(0.34, 0.11, 0.28), roughness=0.75) | group("Chest")
+buckle = extrude2d(rect2d(0.088, 0.070, at=(0, 0.868), r=0.018), -0.174, -0.152, holes=[rect2d(0.046, 0.032, at=(0, 0.868), r=0.008)], plane="xz") | bevel(sharp, 0.005, segs=2)
+  | mat("metal_gold", color=(0.93, 0.70, 0.22), metallic=0.85, roughness=0.28) | group("Chest")
+pelvis = _rbox(0, 0, 0.815, 0.552, 0.296, 0.110, 0.03) | mat("cloth_coat", color=(0.47, 0.17, 0.38), roughness=0.82) | group("Hips")
+def _skirt(s) = loft([_lp(0.462, 0.306, 0.362, 0.055, cx=s*0.157), _lp(0.62, 0.294, 0.342, 0.055, cx=s*0.151), _lp(0.86, 0.280, 0.308, 0.05, cx=s*0.144)]) | bevel(sharp, 0.016, segs=3)
+def _hem(s) = loft([_lp(0.466, 0.316, 0.374, 0.058, cx=s*0.161), _lp(0.512, 0.314, 0.370, 0.058, cx=s*0.160)]) | bevel(sharp, 0.012, segs=2)
+skirt_l = _skirt(1) | mat("cloth_coat", color=(0.47, 0.17, 0.38), roughness=0.82) | group("LegU_L")
+skirt_r = _skirt(-1) | mat("cloth_coat", color=(0.47, 0.17, 0.38), roughness=0.82) | group("LegU_R")
+hem_l = _hem(1) | mat("cloth_coat_dark", color=(0.34, 0.11, 0.28), roughness=0.75) | group("LegU_L")
+hem_r = _hem(-1) | mat("cloth_coat_dark", color=(0.34, 0.11, 0.28), roughness=0.75) | group("LegU_R")
+skirt_buttons = inst(_btn, at=[(0.038, -0.166, 0.760), (0.038, -0.178, 0.620)], group="LegU_L", name="skirt_button")
+
+# ---- arms ----
+def _upper(x) = _hang(x, 0.225, 0.25, 1.385, 1.11, 0.075) | bevel(sharp, 0.026, segs=3)
+def _fore(x) = _knee(x, 0.213, 0.238, 1.11, 0.905) | bevel(sharp, 0.02, segs=3)
+armu_l = _upper(0.385) | mat("cloth_coat", color=(0.47, 0.17, 0.38), roughness=0.82) | group("ArmU_L")
+armu_r = _upper(-0.385) | mat("cloth_coat", color=(0.47, 0.17, 0.38), roughness=0.82) | group("ArmU_R")
+arml_l = _fore(0.385) | mat("cloth_coat", color=(0.47, 0.17, 0.38), roughness=0.82) | group("ArmL_L")
+arml_r = _fore(-0.385) | mat("cloth_coat", color=(0.47, 0.17, 0.38), roughness=0.82) | group("ArmL_R")
+def _cuff(x) = _rbox(x, 0, 0.945, 0.239, 0.264, 0.075, 0.022)
+cuff_l = _cuff(0.385) | mat("cloth_coat_dark", color=(0.34, 0.11, 0.28), roughness=0.75) | group("ArmL_L")
+cuff_r = _cuff(-0.385) | mat("cloth_coat_dark", color=(0.34, 0.11, 0.28), roughness=0.75) | group("ArmL_R")
+frill_l = _rbox(0.385, 0, 0.900, 0.223, 0.246, 0.026, 0.011) | mat("cloth_blouse_light", color=(0.98, 0.95, 0.86), roughness=0.65) | group("ArmL_L")
+frill_r = _rbox(-0.385, 0, 0.900, 0.223, 0.246, 0.026, 0.011) | mat("cloth_blouse_light", color=(0.98, 0.95, 0.86), roughness=0.65) | group("ArmL_R")
+cuff_button_l = inst(_btn, at=[(0.385, -0.132, 0.945)], scale=(0.65, 0.65, 0.65), group="ArmL_L", name="cuff_button_left")
+cuff_button_r = inst(_btn, at=[(-0.385, -0.132, 0.945)], scale=(0.65, 0.65, 0.65), group="ArmL_R", name="cuff_button_right")
+def _hand(x, s) = _rbox(x, 0, 0.825, 0.195, 0.215, 0.15, 0.048) | add(_rbox(x-s*0.074, -0.095, 0.835, 0.054, 0.058, 0.090, 0.023))
+hand_l = _hand(0.385, 1) | mat("skin_face", color=(0.91, 0.71, 0.59), roughness=0.62) | group("Hand_L")
+hand_r = _hand(-0.385, -1) | mat("skin_face", color=(0.91, 0.71, 0.59), roughness=0.62) | group("Hand_R")
+
+# ---- legs: dark tights ----
+def _thigh(x) = extrude2d([(0.135*cos(pi+pi*i/12), 0.45+0.135*sin(pi+pi*i/12)) for i in range(13)] + [(0.135*cos(pi*i/12), 0.72+0.135*sin(pi*i/12)) for i in range(13)], x-0.120, x+0.120, plane="yz") | bevel(sharp, 0.03, segs=3)
+def _shin(x) = _knee(x, 0.228, 0.258, 0.45, 0.11) | bevel(sharp, 0.035, segs=3)
+legu_l = _thigh(0.139) | mat("cloth_tights", color=(0.20, 0.15, 0.21), roughness=0.6) | group("LegU_L")
+legu_r = _thigh(-0.139) | mat("cloth_tights", color=(0.20, 0.15, 0.21), roughness=0.6) | group("LegU_R")
+legl_l = _shin(0.139) | mat("cloth_tights", color=(0.20, 0.15, 0.21), roughness=0.6) | group("LegL_L")
+legl_r = _shin(-0.139) | mat("cloth_tights", color=(0.20, 0.15, 0.21), roughness=0.6) | group("LegL_R")
+
+# ---- buckle shoes ----
+def _sole(x) = extrude2d(rect2d(0.262, 0.362, at=(x, -0.034), r=0.11, segs=6), 0.0, 0.040) | bevel(sharp, 0.011, segs=2)
+def _toe(x) = loft([_lp(0.032, 0.248, 0.346, 0.11, cx=x, cy=-0.033), _lp(0.072, 0.248, 0.342, 0.11, cx=x, cy=-0.032), _lp(0.105, 0.225, 0.310, 0.095, cx=x, cy=-0.026)]) | bevel(sharp, 0.016, segs=3)
+def _heel(x) = loft([_lp(0.06, 0.252, 0.165, 0.065, cx=x, cy=0.060), _lp(0.150, 0.242, 0.158, 0.06, cx=x, cy=0.058)]) | bevel(sharp, 0.014, segs=3)
+sole_l = _sole(0.139) | mat("leather_sole", color=(0.14, 0.08, 0.09), roughness=0.5) | group("Foot_L")
+sole_r = _sole(-0.139) | mat("leather_sole", color=(0.14, 0.08, 0.09), roughness=0.5) | group("Foot_R")
+shoe_l = _toe(0.139) | add(_heel(0.139)) | mat("leather_shoe", color=(0.36, 0.09, 0.16), roughness=0.28) | group("Foot_L")
+shoe_r = _toe(-0.139) | add(_heel(-0.139)) | mat("leather_shoe", color=(0.36, 0.09, 0.16), roughness=0.28) | group("Foot_R")
+strap_l = _rbox(0.139, -0.055, 0.106, 0.252, 0.062, 0.042, 0.016) | mat("leather_shoe", color=(0.36, 0.09, 0.16), roughness=0.28) | group("Foot_L")
+strap_r = _rbox(-0.139, -0.055, 0.106, 0.252, 0.062, 0.042, 0.016) | mat("leather_shoe", color=(0.36, 0.09, 0.16), roughness=0.28) | group("Foot_R")
+def _buck(x) = extrude2d(rect2d(0.094, 0.076, at=(x, -0.135), r=0.02), 0.094, 0.130, holes=[rect2d(0.048, 0.034, at=(x, -0.135), r=0.008)]) | bevel(sharp, 0.005, segs=2)
+buckle_l = _buck(0.139) | mat("metal_gold", color=(0.93, 0.70, 0.22), metallic=0.85, roughness=0.28) | group("Foot_L")
+buckle_r = _buck(-0.139) | mat("metal_gold", color=(0.93, 0.70, 0.22), metallic=0.85, roughness=0.28) | group("Foot_R")
+
+# back half-belt and vent
+back_tab = _rbox(0, 0.152, 0.990, 0.280, 0.028, 0.052, 0.012) | mat("cloth_coat_dark", color=(0.34, 0.11, 0.28), roughness=0.75) | group("Chest")
+back_buttons = inst(_btn, at=[(-0.105, 0.170, 0.990), (0.105, 0.170, 0.990)], group="Chest", name="back_button")
+back_seam = tube([(0, 0.151, 1.340), (0, 0.154, 1.220), (0, 0.147, 1.020), (0, 0.150, 0.900)], r=0.007) | mat("cloth_coat_dark", color=(0.34, 0.11, 0.28), roughness=0.75) | group("Chest")

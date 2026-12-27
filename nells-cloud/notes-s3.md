@@ -1,0 +1,3 @@
+# Fix shot s3 (sheet attached)
+Reply with JSON only: {"edits":[{"old":"exact text that occurs exactly once in the file","new":"replacement"}]}. Change only what is listed.
+The upper arms of the sitting people stick out sideways and up: Rosie looks as if she raises both elbows to her ears, and one arm of stout stands out behind him like a wing. Upper arms must hang down beside the body (shoulder spread at most 12 degrees, swung forward 25-40 degrees), elbows below the chest, forearms forward, hands resting on the own thighs (z about the seat height + 0.16). If a reach/IK helper is used, set its elbow hint downward and outward, not upward. Check both arms of Rosie, stout and gent with numbers: elbow z lower than shoulder z by at least 0.2.

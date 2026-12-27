@@ -1,0 +1,23 @@
+units("m")
+# sleepers in two courses, joints staggered, chunky corner posts
+def _plank(l, d, h, x, y, z, a) = box(l, d, h) | bevel(all, 0.026, segs=3) | rot(0,0,a) | move(x,y,z)
+_low = union([_plank(1.62,0.115,0.165,-0.62,-0.335,0.083,0.3), _plank(1.22,0.110,0.162,0.815,-0.337,0.082,-0.4), _plank(1.20,0.112,0.163,-0.825,0.335,0.082,-0.3), _plank(1.64,0.110,0.165,0.61,0.337,0.083,0.3), _plank(0.112,0.60,0.163,-1.435,0,0.082,0.5), _plank(0.110,0.60,0.163,1.435,0,0.082,-0.5)])
+_high = union([_plank(1.18,0.112,0.160,-0.835,-0.338,0.238,-0.3), _plank(1.66,0.116,0.163,0.60,-0.334,0.240,0.25), _plank(1.66,0.112,0.162,-0.60,0.336,0.239,0.3), _plank(1.18,0.110,0.160,0.835,0.334,0.238,-0.3), _plank(0.115,0.60,0.160,-1.432,0,0.239,-0.4), _plank(0.112,0.60,0.160,1.434,0,0.238,0.4)])
+sleepers_low = _low | mat("wood_sleeper", color=(0.52,0.33,0.20), roughness=0.75)
+sleepers_high = _high | mat("wood_sleeper_light", color=(0.62,0.41,0.24), roughness=0.75)
+_post = box(0.14,0.14,0.345) | bevel(all, 0.028, segs=3) | move(0,0,0.173) | mat("wood_post", color=(0.45,0.28,0.17), roughness=0.75)
+posts = inst(_post, at=[(sx*1.430, sy*0.330, 0) for sx in [-1,1] for sy in [-1,1]], name="post")
+_ring = union([torus(0.040, 0.005, segs=20, rings=6), torus(0.019, 0.005, segs=14, rings=6)]) | mat("wood_endgrain", color=(0.66,0.46,0.28), roughness=0.8)
+grain = inst(_ring, at=[(sx*1.430, sy*0.330, 0.345) for sx in [-1,1] for sy in [-1,1]], name="grain")
+# grain streaks on the front face
+_streak = box(1,0.008,0.011) | bevel(all, 0.003, segs=1) | mat("wood_endgrain", color=(0.40,0.25,0.15), roughness=0.8)
+streaks = inst(_streak, at=[(x,y,z) for (x,y,z) in [(-1.05,-0.3945,0.11),(-0.35,-0.3945,0.055),(0.55,-0.393,0.095),(1.05,-0.393,0.05),(-0.90,-0.3955,0.265),(0.20,-0.3925,0.215),(0.85,-0.3925,0.27)]], scale=[(s,1,1) for s in [0.32,0.45,0.38,0.22,0.30,0.50,0.26]], name="streak")
+_nail = sphere(0.018, segs=10, rings=6) | scale(1,0.55,1) | mat("metal_nail", color=(0.30,0.31,0.33), metallic=0.7, roughness=0.45)
+nails = inst(_nail, at=[(x,-0.400,z) for x in [-1.43,1.43] for z in [0.083,0.240]], name="nail")
+# soil with a lumpy top and clods
+soil = box(2.78,0.58,0.27) | bevel(all, 0.02, segs=2) | move(0,0,0.145) | mat("soil_bed", color=(0.30,0.19,0.13), roughness=0.95)
+soil_top = sheet([[(-1.38 + 2.76*i/46, -0.29 + 0.58*j/10, 0.284 + 0.034*noise(i*0.8, j*0.9, 0, seed=4) + (0 if (i==0 or i==46 or j==0 or j==10) else 0.012)) for i in range(47)] for j in range(11)], t=0.02) | smooth(60) | mat("soil_bed", color=(0.30,0.19,0.13), roughness=0.95)
+_clod = icosphere(0.048, subdiv=1) | deform("noise", amount=0.008, scale=25, seed=2) | scale(1,1,0.65) | mat("soil_clod", color=(0.38,0.25,0.16), roughness=0.95)
+clods = inst(_clod, at=[(-1.28 + 0.0605*i + 0.03*sin(i*5.1), 0.22*sin(i*2.39996), 0.305) for i in range(43)], rot=[(0,0,i*71) for i in range(43)], name="clod")
+_peb = icosphere(0.022, subdiv=2) | scale(1.2,0.9,0.7) | mat("stone_pebble", color=(0.62,0.55,0.46), roughness=0.85)
+pebbles = inst(_peb, at=[(-1.25 + 0.21*i, 0.21*sin(i*4.3+1), 0.322) for i in range(13)], rot=[(0,0,i*53) for i in range(13)], name="pebble")

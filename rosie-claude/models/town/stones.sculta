@@ -1,0 +1,16 @@
+units("m")
+# eight cobbles, each centred on the origin (they overlap in this preview on purpose)
+_n = 28
+def _rr(a, s) = 1 + 0.11*noise(cos(a)*1.7+s*3.1, sin(a)*1.7+s*1.3, 0, seed=s)
+# rounded-rectangle-ish outline (superellipse) with an irregular radius
+def _sgn(v) = 1 if v >= 0 else -1
+def _loop(s, w, d, k) = [(k*w/2*_rr(i*2*pi/_n, s)*_sgn(cos(i*2*pi/_n))*abs(cos(i*2*pi/_n))**0.72, k*d/2*_rr(i*2*pi/_n, s)*_sgn(sin(i*2*pi/_n))*abs(sin(i*2*pi/_n))**0.72) for i in range(_n)]
+def _stone(s, w, d) = loft([(-0.060,_loop(s,w,d,0.86)), (-0.046,_loop(s,w,d,0.97)), (-0.018,_loop(s,w,d,1.0)), (0.012,_loop(s,w,d,0.985)), (0.034,_loop(s,w,d,0.91)), (0.048,_loop(s,w,d,0.78)), (0.056,_loop(s,w,d,0.56)), (0.060,_loop(s,w,d,0.26))]) | smooth(65) | mat("stone_cobble", color=(0.66,0.61,0.55), roughness=0.85)
+stone_1 = _stone(1, 0.340, 0.240)
+stone_2 = _stone(2, 0.352, 0.232)
+stone_3 = _stone(3, 0.328, 0.248)
+stone_4 = _stone(4, 0.345, 0.250)
+stone_5 = _stone(5, 0.332, 0.228)
+stone_6 = _stone(6, 0.355, 0.244)
+stone_7 = _stone(7, 0.322, 0.236)
+stone_8 = _stone(8, 0.342, 0.246)

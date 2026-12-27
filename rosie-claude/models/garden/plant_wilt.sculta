@@ -1,0 +1,35 @@
+# plant_wilt: the same plant dying. Stem arches over to +X, limp leaves, closed shrivelled head at z 0.33
+def _line(r, pts, sc) = sweep(circle2d(r, segs=6), pts, cap="round", scales=sc)
+def _S(p, q, s) = p + (q - p)*s
+# limp leaf along a drooping 3D arc: az = direction, reach, rise, drop, half width, twist
+_P = [(0.00,0.00,0.00,0.10),(0.22,0.34,0.62,0.45),(0.44,0.64,1.00,0.92),(0.64,0.83,0.72,1.00),(0.79,0.93,0.05,0.82),(0.90,0.97,-0.60,0.52),(1.00,0.96,-1.00,0.14)]
+def _leaf(R, up, dn, W, tw) = sheet([[(x*W*w + tw*o*o*0.05, -R*o + 0.006*sin(x*4 + o*11)*abs(x), (up*u if u > 0 else dn*u) - 0.022*x*x*w + 0.008*sin(o*17 + x*3)*abs(x) + x*tw*0.014*o) for x in [-1,-0.5,0,0.5,1]] for (o,oo,u,w) in _P], t=0.008) | subsurf(1) | smooth(70)
+def _rib(R, up, dn, tw) = _line(0.0042, [(tw*o*o*0.05, -R*o, (up*u if u > 0 else dn*u) + 0.0035) for (o,oo,u,w) in _P if o < 0.95], [1.2,1.0,0.9,0.75,0.6,0.4])
+
+# stem: up out of the soil, then bent over in an arch toward +X
+_path = bezier([(0,0,0.198),(-0.035,0.012,0.36),(-0.03,0.01,0.50),(0.05,-0.008,0.505)], segs=12)
+_arch = bezier([(0.05,-0.008,0.505),(0.10,-0.018,0.505),(0.140,-0.028,0.450),(0.138,-0.034,0.378)], segs=10)
+_low = _line(0.013, _path, [1.0,0.9,0.8]) 
+_top = _line(0.0104, _arch, [1.0,0.85,0.7])
+stem = [_low] | smooth(60) | mat("stem_wilt", color=(0.53,0.50,0.22), roughness=0.85)
+stem_neck = [_top] | smooth(60) | mat("stem_dry", color=(0.52,0.42,0.20), roughness=0.85)
+
+# (reach, rise, drop, half width, twist, azimuth, x, y, z)
+_A = [(0.175,0.045,0.090,0.045,0.6,58,0.000,0.000,0.262),(0.165,0.050,0.105,0.043,-0.8,-70,-0.010,0.004,0.320)]
+_B = [(0.155,0.020,0.130,0.036,1.0,128,-0.028,0.010,0.400),(0.140,0.018,0.125,0.033,-0.7,-118,-0.028,0.012,0.440)]
+leaves = [_leaf(R,up,dn,W,tw) | rot(0,0,a) | move(x,y,z) for (R,up,dn,W,tw,a,x,y,z) in _A] | mat("leaf_wilt", color=(0.50,0.50,0.19), roughness=0.85)
+leaves_dry = [_leaf(R,up,dn,W,tw) | rot(0,0,a) | move(x,y,z) for (R,up,dn,W,tw,a,x,y,z) in _B] | mat("leaf_brown", color=(0.56,0.39,0.17), roughness=0.9)
+ribs = [_rib(R,up,dn,tw) | rot(0,0,a) | move(x,y,z) for (R,up,dn,W,tw,a,x,y,z) in _A + _B] | smooth(60) | mat("stem_rib", color=(0.64,0.56,0.27), roughness=0.85)
+
+# head: closed, shrivelled, hanging. Built hanging along -Z from its neck.
+def _pet(r0, H, tw) = sheet([[(r0*r*sin((x*th + tw*v*45)*pi/180) + 0.004*sin(v*13 + x*5)*v, -r0*r*cos((x*th + tw*v*45)*pi/180), -H*v - (0.006*abs(x) if v == 1 else 0)) for x in [-1,-0.5,0,0.5,1]] for (v,r,th) in [(0,0.45,38),(0.28,0.95,36),(0.55,1.0,30),(0.80,0.74,28),(1,0.75,28)]], t=0.006) | subsurf(1) | smooth(70)
+_H = (0.138, -0.034, 0.372)
+petals = [_pet(0.040 + 0.002*(k%3), 0.090 + 0.010*sin(k*2.1), 0.3 + 0.5*sin(k*1.3)) | rot(0,0,k*90 + 10) for k in range(4)] | rot(0,-10,0) | move(0.138,-0.034,0.370) | mat("petal_main", color=(0.60,0.35,0.22), roughness=0.85)
+petals_dry = [_pet(0.031 + 0.0015*(k%2), 0.104 + 0.008*sin(k*3.3), -0.6) | rot(0,0,k*120 + 46) for k in range(3)] | rot(0,-10,0) | move(0.138,-0.034,0.368) | mat("petal_dead", color=(0.45,0.27,0.17), roughness=0.9)
+_cup = sphere(0.026, segs=10, rings=7) | scale(1,1,0.9) | move(0.138,-0.034,0.374)
+_sep = [_line(0.0085, [(0,0,0.006), (0,-0.034,-0.008), (0,-0.043,-0.040), (0,-0.060,-0.050)], [1,0.8,0.5,0.1]) | rot(0,0,k*72 + 40) for k in range(5)] | rot(0,-10,0) | move(0.138,-0.034,0.374)
+sepals = [_cup, _sep] | smooth(60) | mat("leaf_sepal", color=(0.46,0.40,0.17), roughness=0.85)
+
+# two petals already fallen on the soil
+_fall = sheet([[(x*0.022*w, v*0.060, 0.010*x*x*w + 0.008*v*v) for x in [-1,-0.5,0,0.5,1]] for (v,w) in [(0,0.3),(0.3,0.9),(0.65,1.0),(1,0.5)]], t=0.006) | subsurf(1) | smooth(70)
+fallen = [_fall | rot(0,0,a) | move(x,y,0.219) for (a,x,y) in [(65,-0.005,-0.078),(-140,0.062,0.010)]] | mat("petal_fallen", color=(0.64,0.37,0.23), roughness=0.85)

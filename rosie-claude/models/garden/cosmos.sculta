@@ -1,0 +1,30 @@
+# cosmos, 0.75 high: 8 broad notched petals, two buds, feathery leaves
+def _pet(L, W) = sheet([[(x*W*w, 0.022*x*x*w + c*v*v, v*L - n*(1-x*x*4 if abs(x) < 0.3 else 0) + m*x*x) for x in [-1,-0.45,0,0.45,1]] for (v,w,c,n,m) in [(0,0.22,0,0,0),(0.4,0.8,-0.002,0,0),(0.76,1.05,0.006,0,0),(1,0.66,0.022,0.022,-0.008)]], t=0.008) | subsurf(1) | smooth(70)
+def _line(r, pts) = sweep(circle2d(r, segs=4), pts, cap="round")
+def _stem(r, pts) = sweep(circle2d(r, segs=7), bezier(pts, segs=8), cap="round")
+def _frond(L) = [_line(0.0055, [(0, 0.05*v*v, v*L) for v in [0,0.33,0.66,1]])] + [_line(0.0046, [(0, 0.05*v*v, v*L), (s*L*0.13, 0.05*v*v+0.004, v*L+L*0.09), (s*L*(0.27-0.1*v), 0.05*v*v+0.012, v*L+L*0.22)]) for v in [0.24,0.49,0.74] for s in [-1,1]]
+
+_H = (0, -0.05, 0.655)
+_main = _stem(0.012, [(0,0,0.012),(-0.05,0.03,0.24),(0.03,0.04,0.48),(0,-0.035,0.61)])
+_b1 = _stem(0.0075, [(-0.017,0.019,0.22),(-0.12,0.02,0.34),(-0.15,-0.01,0.52)])
+_b2 = _stem(0.0075, [(0.0,0.03,0.33),(0.11,0.04,0.43),(0.13,0.0,0.63)])
+stem = [_main, _b1, _b2] | mat("stem_green", color=(0.43,0.6,0.27), roughness=0.7)
+
+petals = [_pet(0.135 + 0.005*sin(k*2.1), 0.052) | move(0,0,0.016 + 0.0009*k) | rot(78 - 6*(k%2) + 2*sin(k*3.1), 0, k*45) for k in range(8)] | rot(32,0,0) | move(0,-0.05,0.625) | mat("petal_main", color=(0.95,0.45,0.66), roughness=0.55)
+_dome = sphere(0.033, segs=12, rings=8) | scale(1,1,0.6) | rot(0,0,9) | move(0,0,0.0067)
+_beads = [icosphere(0.0105, subdiv=0) | rot(7*i, 11*i, 0) | move(0.033*sqrt((i+0.5)/12)*cos(i*2.39996), 0.033*sqrt((i+0.5)/12)*sin(i*2.39996), 0.011 + 0.020*sqrt(1-(i+0.5)/14)) for i in range(12)]
+centre = [_dome] + _beads | rot(32,0,0) | move(0,-0.05,0.625) | smooth(180) | mat("petal_centre", color=(0.98,0.74,0.14), roughness=0.75)
+_ring = [icosphere(0.008, subdiv=0) | move(0.04*cos(k*2*pi/9), 0.04*sin(k*2*pi/9), 0.014) for k in range(9)] | rot(32,0,0) | move(0,-0.05,0.625)
+stamen = _ring | smooth(180) | mat("petal_stamen", color=(0.86,0.45,0.10), roughness=0.75)
+_cup = sphere(0.033, segs=10, rings=6) | scale(1,1,0.75) | move(0,0,-0.012) | rot(32,0,0) | move(0,-0.05,0.625)
+
+# two buds: round pink one and a half-open one
+_bud1 = sphere(0.031, segs=10, rings=6) | scale(1,1,1.2) | move(-0.152,-0.012,0.555)
+_bud2 = revolve([(0,0),(0.020,0.008),(0.028,0.030),(0.022,0.055),(0.009,0.074),(0,0.082)], segs=9) | rot(14,0,0) | move(0.13,0.0,0.628) | smooth(50)
+buds = [_bud1, _bud2] | mat("petal_bud", color=(0.88,0.30,0.55), roughness=0.6)
+_sep1 = [_line(0.008, [(0,0,0), (0,-0.030,0.015), (0,-0.026,0.048)]) | rot(0,0,k*72) | move(-0.152,-0.012,0.515) for k in range(5)]
+_sep2 = [_line(0.007, [(0,0,0), (0,-0.026,0.012), (0,-0.030,0.045)]) | rot(0,0,k*72+36) | move(0.13,0.0,0.625) for k in range(5)]
+_base = [sphere(0.018, segs=8, rings=5) | move(-0.152,-0.012,0.522), sphere(0.019, segs=8, rings=5) | move(0.13,0.0,0.636)]
+sepals = _sep1 + _sep2 + _base + [_cup] | smooth(60) | mat("leaf_sepal", color=(0.35,0.53,0.23), roughness=0.7)
+
+leaves = [_frond(L) | rot(a,0,az) | move(x,y,z) for (L,a,az,x,y,z) in [(0.19,55,75,-0.015,0.015,0.13),(0.20,60,-80,-0.028,0.025,0.19),(0.17,45,20,0.0,0.035,0.31),(0.17,62,150,-0.003,0.003,0.035)]] | smooth(60) | mat("leaf_green", color=(0.38,0.64,0.32), roughness=0.7)

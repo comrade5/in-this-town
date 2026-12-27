@@ -1,0 +1,14 @@
+# lavender, 0.5 high clump: arching stalks with whorls of little florets
+def _floret() = icosphere(1, subdiv=0) | scale(0.0085,0.0085,0.0135)
+# one stalk: dx, dy = lean of the tip, H = height
+def _px(dx, t) = 0.035*dx/0.15 + dx*(0.3*t + 0.7*t*t)
+def _py(dy, t) = 0.035*dy/0.15 + dy*(0.3*t + 0.7*t*t)
+def _stalk(dx, dy, H) = sweep(circle2d(0.0048, segs=4), [(_px(dx,t), _py(dy,t), 0.008 + (H-0.008)*t) for t in [0,0.25,0.5,0.75,0.93]], cap="round")
+def _spike(dx, dy, H, s) = union([_floret() | rot(32,0,j*120 + i*55 + s) | move(_px(dx, 1 - (5-i)*0.052) + (0.0105-0.0010*i)*sin((j*120 + i*55 + s)*pi/180), _py(dy, 1 - (5-i)*0.052) - (0.0105-0.0010*i)*cos((j*120 + i*55 + s)*pi/180), H - (5-i)*0.026) for i in range(1,6) for j in range(3)] + [icosphere(0.009, subdiv=0) | scale(0.8,0.8,1.5) | move(_px(dx,1), _py(dy,1), H+0.010)])
+_S = [(0.00,-0.03,0.475,0),(0.085,0.00,0.445,20),(-0.085,-0.01,0.455,50),(0.05,-0.095,0.385,80),(-0.055,-0.09,0.40,10),(0.11,-0.06,0.35,65),(-0.125,0.04,0.37,35),(0.03,0.09,0.43,5),(-0.05,0.07,0.39,95),(0.13,0.06,0.33,45),(-0.13,-0.06,0.31,70)]
+stalks = [_stalk(dx,dy,H) for (dx,dy,H,s) in _S] | smooth(60) | mat("stem_green", color=(0.46,0.60,0.36), roughness=0.75)
+flowers = [_spike(dx,dy,H,s) for (dx,dy,H,s) in _S[0:6]] | smooth(80) | mat("petal_main", color=(0.55,0.44,0.82), roughness=0.65)
+flowers_deep = [_spike(dx,dy,H,s) for (dx,dy,H,s) in _S[6:11]] | smooth(80) | mat("petal_inner", color=(0.43,0.31,0.70), roughness=0.65)
+
+def _leaf(L, W) = sheet([[(x*W*w, -0.035*v*v + 0.006*x*x*w, v*L) for x in [-1,0,1]] for (v,w) in [(0,0.45),(0.35,1.0),(0.7,0.85),(1,0.2)]], t=0.007) | smooth(70)
+leaves = [_leaf(0.11 + 0.012*(i%5), 0.012) | rot(18 + 11*(i%4),0,i*137.5) | move(0.045*sqrt((i+0.5)/28)*cos(i*2.4), 0.045*sqrt((i+0.5)/28)*sin(i*2.4), 0.018) for i in range(28)] | mat("leaf_silver", color=(0.48,0.64,0.45), roughness=0.8)

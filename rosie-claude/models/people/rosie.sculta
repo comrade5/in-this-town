@@ -1,0 +1,127 @@
+# rosie: yellow raincoat, long plum hair, teal boots. Z up, front -Y, left +X.
+units("m")
+def _skin(p) = p | mat("skin_rosie",color=(0.94,0.73,0.61),roughness=0.6)
+def _nosec(p) = p | mat("skin_rosie_nose",color=(0.91,0.64,0.54),roughness=0.6)
+def _coat(p) = p | mat("rubber_coat",color=(0.969,0.722,0.102),roughness=0.38)
+def _trim(p) = p | mat("rubber_coat_trim",color=(0.90,0.62,0.07),roughness=0.42)
+def _teal(p) = p | mat("rubber_teal",color=(0.11,0.52,0.53),roughness=0.34)
+def _sole(p) = p | mat("rubber_sole",color=(0.07,0.32,0.34),roughness=0.6)
+def _btn(p) = p | mat("rubber_button",color=(0.08,0.55,0.56),roughness=0.25)
+def _leg(p) = p | mat("cloth_legging",color=(0.17,0.16,0.23),roughness=0.85)
+def _hair(p) = p | mat("hair_plum",color=(0.231,0.125,0.212),roughness=0.55)
+def _hairl(p) = p | mat("hair_plum_light",color=(0.305,0.165,0.275),roughness=0.5)
+def _thread(p) = p | mat("cloth_thread",color=(0.99,0.88,0.55),roughness=0.8)
+def _rb(x,y,z,sx,sy,sz,r) = box(sx,sy,sz,at=(x,y,z)) | bevel(all,r,segs=3)
+def _sec(cx,cy,w,d,r) = rect2d(w,d,at=(cx,cy),r=r,segs=5)
+
+# ---------- limbs (yz profiles, half-round joints) ----------
+def _upprof() = [(0.125*cos(pi+i*pi/10), 1.11+0.125*sin(pi+i*pi/10)) for i in range(11)] + [(0.125,1.305),(0.111,1.352),(0.07,1.38),(0.0,1.386),(-0.07,1.38),(-0.111,1.352),(-0.125,1.305)]
+def _armu(s) = extrude2d(_upprof(), s*0.385-0.1125, s*0.385+0.1125, plane="yz") | bevel(all,0.026,segs=3) | intersect(extrude2d(fillet2d([(s*0.385-0.1133,0.9,0),(s*0.385+0.1133,0.9,0),(s*0.385+0.1133,1.388,0.06),(s*0.385-0.1133,1.388,0.06)],segs=6), -0.2, 0.2, plane="xz"))
+def _loprof(zc,r,zb) = [(-r,zb),(r,zb)] + [(r*cos(i*pi/10), zc+r*sin(i*pi/10)) for i in range(11)]
+armu_l = _coat(_armu(1)) | group("ArmU_L")
+armu_r = _coat(_armu(-1)) | group("ArmU_R")
+def _arml(s) = extrude2d(_loprof(1.11,0.119,0.915), s*0.385-0.1065, s*0.385+0.1065, plane="yz") | bevel(all,0.022,segs=3)
+arml_l = _coat(_arml(1)) | group("ArmL_L")
+arml_r = _coat(_arml(-1)) | group("ArmL_R")
+def _cuff(s) = _rb(s*0.385,0,0.928,0.228,0.252,0.056,0.016)
+cuff_l = _trim(_cuff(1)) | group("ArmL_L")
+cuff_r = _trim(_cuff(-1)) | group("ArmL_R")
+cuffbtn_l = _btn(sphere(0.02,segs=16,rings=8) | scale(0.6,1,1) | move(0.499,-0.05,0.928)) | group("ArmL_L")
+cuffbtn_r = _btn(sphere(0.02,segs=16,rings=8) | scale(0.6,1,1) | move(-0.499,-0.05,0.928)) | group("ArmL_R")
+def _hand(s) = _rb(s*0.385,0,0.828,0.196,0.214,0.156,0.055)
+def _thumb(s) = _rb(s*0.30,-0.095,0.842,0.06,0.07,0.095,0.027)
+hand_l = _skin(_hand(1) | add(_thumb(1))) | group("Hand_L")
+hand_r = _skin(_hand(-1) | add(_thumb(-1))) | group("Hand_R")
+
+def _legu(s) = extrude2d([(0.135*cos(pi+i*pi/14), 0.45+0.135*sin(pi+i*pi/14)) for i in range(15)] + [(0.135,0.80),(-0.135,0.80)], s*0.139-0.131, s*0.139+0.131, plane="yz") | bevel(all,0.022,segs=2)
+legu_l = _leg(_legu(1)) | group("LegU_L")
+legu_r = _leg(_legu(-1)) | group("LegU_R")
+def _legl(s) = extrude2d(_loprof(0.45,0.129,0.32), s*0.139-0.125, s*0.139+0.125, plane="yz") | bevel(all,0.022,segs=2)
+legl_l = _leg(_legl(1)) | group("LegL_L")
+legl_r = _leg(_legl(-1)) | group("LegL_R")
+
+# ---------- boots ----------
+def _shaft(s) = loft([(0.125,_sec(s*0.147,0,0.268,0.284,0.07)),(0.20,_sec(s*0.147,0,0.272,0.288,0.07)),(0.36,_sec(s*0.147,0,0.28,0.302,0.07))])
+shaft_l = _teal(_shaft(1)) | group("LegL_L")
+shaft_r = _teal(_shaft(-1)) | group("LegL_R")
+def _rim(s) = loft([(0.345,_sec(s*0.147,0,0.282,0.312,0.075)),(0.355,_sec(s*0.147,0,0.29,0.326,0.08)),(0.385,_sec(s*0.147,0,0.29,0.326,0.08)),(0.397,_sec(s*0.147,0,0.28,0.308,0.074))])
+rim_l = _sole(_rim(1)) | group("LegL_L")
+rim_r = _sole(_rim(-1)) | group("LegL_R")
+def _tab(s) = _rb(s*0.147,0.158,0.37,0.07,0.02,0.09,0.009)
+tab_l = _coat(_tab(1)) | group("LegL_L")
+tab_r = _coat(_tab(-1)) | group("LegL_R")
+def _foot(s) = loft([(0.03,_sec(s*0.147,-0.028,0.262,0.335,0.1)),(0.085,_sec(s*0.147,-0.028,0.272,0.345,0.11)),(0.125,_sec(s*0.147,-0.018,0.266,0.322,0.11)),(0.155,_sec(s*0.147,-0.004,0.24,0.28,0.1)),(0.166,_sec(s*0.147,0,0.20,0.24,0.085))])
+foot_l = _teal(_foot(1)) | group("Foot_L")
+foot_r = _teal(_foot(-1)) | group("Foot_R")
+def _solem(s) = loft([(0.0,_sec(s*0.147,-0.03,0.268,0.344,0.1)),(0.012,_sec(s*0.147,-0.03,0.29,0.366,0.11)),(0.045,_sec(s*0.147,-0.03,0.29,0.366,0.11)),(0.057,_sec(s*0.147,-0.03,0.276,0.35,0.105))])
+sole_l = _sole(_solem(1)) | group("Foot_L")
+sole_r = _sole(_solem(-1)) | group("Foot_R")
+
+# ---------- coat torso ----------
+torso = _coat(loft([(0.79,_sec(0,0,0.558,0.35,0.07)),(0.90,_sec(0,0,0.55,0.332,0.07)),(1.10,_sec(0,0,0.546,0.308,0.07)),(1.28,_sec(0,0,0.55,0.304,0.072)),(1.345,_sec(0,0,0.53,0.296,0.08)),(1.378,_sec(0,0,0.47,0.27,0.09)),(1.398,_sec(0,0,0.36,0.22,0.09))])) | group("Chest")
+placket = _trim(loft([(0.815,_sec(0,-0.170,0.09,0.022,0.009)),(0.90,_sec(0,-0.165,0.09,0.022,0.009)),(1.10,_sec(0,-0.153,0.09,0.022,0.009)),(1.33,_sec(0,-0.150,0.09,0.022,0.009))])) | group("Chest")
+def _button(z,yy) = cyl(0.033,0.022,segs=24,axis=y,at=(0,yy,z)) | bevel(all,0.008,segs=3)
+buttons = _btn(_button(1.275,-0.168) | add(_button(1.150,-0.168)) | add(_button(1.025,-0.172)) | add(_button(0.900,-0.180))) | group("Chest")
+def _holes(z,y) = sphere(0.0065,segs=8,rings=6,at=(-0.009,y,z)) | add(sphere(0.0065,segs=8,rings=6,at=(0.009,y,z)))
+stitches = _thread(_holes(1.275,-0.179) | add(_holes(1.150,-0.179)) | add(_holes(1.025,-0.183)) | add(_holes(0.900,-0.191))) | group("Chest")
+# stand collar and two rounded flaps
+neckband = _trim(loft([(1.362,_sec(0,0.0,0.40,0.33,0.12)),(1.372,_sec(0,0.0,0.42,0.345,0.13)),(1.392,_sec(0,0.0,0.40,0.33,0.125)),(1.402,_sec(0,0.0,0.36,0.29,0.11))])) | group("Chest")
+def _flap(s) = extrude2d([(s*0.012,1.385),(s*0.19,1.392),(s*0.196,1.345),(s*0.172,1.305),(s*0.125,1.292),(s*0.07,1.315)], -0.19, -0.15, plane="xz") | bevel(all,0.012,segs=2)
+collar_l = _coat(_flap(1)) | group("Chest")
+collar_r = _coat(_flap(1) | mirror(x) | intersect(box(0.5,0.6,0.4,at=(-0.251,0,1.35)))) | group("Chest")
+belt = _trim(loft([(0.772,_sec(0,0,0.566,0.362,0.075)),(0.782,_sec(0,0,0.578,0.374,0.08)),(0.826,_sec(0,0,0.576,0.368,0.08)),(0.836,_sec(0,0,0.562,0.354,0.072))])) | group("Hips")
+buckle = _btn(_rb(0,-0.19,0.804,0.085,0.022,0.064,0.012) | cut(box(0.04,0.04,0.024,at=(0,-0.20,0.804)))) | group("Hips")
+
+# skirt panels
+def _skirt(s) = loft([(0.492,_sec(s*0.151,0,0.288,0.378,0.07)),(0.505,_sec(s*0.152,0,0.296,0.392,0.075)),(0.65,_sec(s*0.147,0,0.286,0.372,0.07)),(0.80,_sec(s*0.141,0,0.274,0.344,0.065))])
+skirt_l = _coat(_skirt(1)) | group("LegU_L")
+skirt_r = _coat(_skirt(-1)) | group("LegU_R")
+def _hem(s) = loft([(0.494,_sec(s*0.152,0,0.300,0.398,0.078)),(0.505,_sec(s*0.152,0,0.298,0.406,0.08)),(0.530,_sec(s*0.152,0,0.297,0.402,0.08)),(0.540,_sec(s*0.151,0,0.292,0.388,0.075))])
+hem_l = _trim(_hem(1)) | group("LegU_L")
+hem_r = _trim(_hem(-1)) | group("LegU_R")
+skirtplacket = _trim(loft([(0.54,_sec(0.03,-0.190,0.044,0.018,0.007)),(0.65,_sec(0.03,-0.184,0.044,0.018,0.007)),(0.775,_sec(0.03,-0.172,0.044,0.018,0.007))])) | group("LegU_L")
+def _pocket(s) = extrude2d([(s*0.085,0.71),(s*0.235,0.71),(s*0.235,0.615),(s*0.215,0.588),(s*0.105,0.588),(s*0.085,0.615)], -0.205, -0.170, plane="xz") | bevel(all,0.012,segs=2)
+def _pflap(s) = extrude2d([(s*0.072,0.752),(s*0.248,0.752),(s*0.248,0.712),(s*0.225,0.692),(s*0.16,0.678),(s*0.095,0.692),(s*0.072,0.712)], -0.218, -0.165, plane="xz") | bevel(all,0.011,segs=2)
+def _mx(p) = p | mirror(x) | intersect(box(0.4,0.6,0.5,at=(-0.205,0,0.65)))
+pocket_l = _coat(_pocket(1)) | group("LegU_L")
+pocket_r = _coat(_mx(_pocket(1))) | group("LegU_R")
+pflap_l = _trim(_pflap(1)) | group("LegU_L")
+pflap_r = _trim(_mx(_pflap(1))) | group("LegU_R")
+pbtn_l = _btn(sphere(0.019,segs=16,rings=8) | scale(1,0.6,1) | move(0.16,-0.219,0.712)) | group("LegU_L")
+pbtn_r = _btn(sphere(0.019,segs=16,rings=8) | scale(1,0.6,1) | move(-0.16,-0.219,0.712)) | group("LegU_R")
+
+# hood lying on the back
+hood = _coat(loft([(1.015,_sec(0,0.17,0.12,0.04,0.018)),(1.05,_sec(0,0.178,0.25,0.07,0.032)),(1.14,_sec(0,0.182,0.38,0.085,0.04)),(1.27,_sec(0,0.183,0.46,0.085,0.04)),(1.35,_sec(0,0.165,0.46,0.09,0.04)),(1.385,_sec(0,0.13,0.38,0.08,0.035))])) | group("Chest")
+hoodrim = _trim(tube(bezier([(-0.225,0.19,1.30),(-0.17,0.228,1.06),(-0.05,0.205,1.015),(0.0,0.205,1.012)],segs=14),r=0.015) | add(tube(bezier([(0.225,0.19,1.30),(0.17,0.228,1.06),(0.05,0.205,1.015),(0.0,0.205,1.012)],segs=14),r=0.015))) | group("Chest")
+
+# ---------- head ----------
+head = _skin(_rb(0,0,1.582,0.49,0.43,0.404,0.046)) | group("Head")
+nose = _nosec(sphere(0.026,segs=20,rings=12) | scale(1,0.75,0.9) | move(0,-0.218,1.512)) | group("Head")
+
+# crown cap
+crown = _hair(loft([(1.672,_sec(0,0.018,0.552,0.496,0.055)),(1.72,_sec(0,0.018,0.564,0.506,0.075)),(1.782,_sec(0,0.018,0.556,0.495,0.11)),(1.825,_sec(0,0.022,0.505,0.44,0.15)),(1.85,_sec(0,0.025,0.40,0.34,0.14)),(1.862,_sec(0,0.028,0.24,0.20,0.09))])) | group("Head")
+def _side(s) = loft([(1.385,_sec(s*0.248,0.15,0.04,0.12,0.018)),(1.415,_sec(s*0.25,0.135,0.068,0.19,0.03)),(1.52,_sec(s*0.252,0.095,0.074,0.27,0.034)),(1.62,_sec(s*0.252,0.07,0.074,0.33,0.034)),(1.71,_sec(s*0.245,0.045,0.07,0.36,0.032))])
+sides = _hair(_side(1) | add(_side(-1))) | group("Head")
+backbase = _hair(loft([(1.37,_sec(0,0.232,0.46,0.08,0.038)),(1.48,_sec(0,0.228,0.52,0.095,0.045)),(1.68,_sec(0,0.215,0.548,0.105,0.05)),(1.77,_sec(0,0.19,0.50,0.11,0.05))])) | group("Head")
+def _bl(x,zb,cy,w) = loft([(zb,_sec(x*1.0,cy-0.004,w*0.3,0.03,0.013)),(zb+0.028,_sec(x,cy,w*0.72,0.058,0.026)),(zb+0.10,_sec(x*1.03,cy+0.006,w,0.07,0.032)),(1.45,_sec(x*1.02,cy+0.004,w*1.04,0.072,0.033)),(1.66,_sec(x*0.95,cy-0.004,w*0.96,0.07,0.032)),(1.77,_sec(x*0.86,cy-0.016,w*0.82,0.06,0.027)),(1.81,_sec(x*0.76,cy-0.05,w*0.5,0.04,0.018))])
+backlocks_a = _hair(_bl(-0.19,1.185,0.240,0.125) | add(_bl(0.0,1.15,0.246,0.13)) | add(_bl(0.19,1.20,0.240,0.125))) | group("Head")
+backlocks_b = _hairl(_bl(-0.096,1.17,0.258,0.108) | add(_bl(0.098,1.16,0.260,0.108))) | group("Head")
+
+# long front locks over the shoulders
+def _fl(s,dz) = loft([(1.215+dz,_sec(s*0.234,-0.222,0.03,0.026,0.012)),(1.245+dz,_sec(s*0.234,-0.220,0.064,0.05,0.023)),(1.31,_sec(s*0.240,-0.216,0.084,0.056,0.027)),(1.39,_sec(s*0.246,-0.196,0.076,0.062,0.029)),(1.48,_sec(s*0.254,-0.168,0.092,0.088,0.04)),(1.58,_sec(s*0.250,-0.158,0.096,0.105,0.042)),(1.69,_sec(s*0.235,-0.155,0.08,0.10,0.038)),(1.76,_sec(s*0.215,-0.14,0.07,0.10,0.034))])
+frontlock_l = _hair(_fl(1,0.0)) | group("Head")
+frontlock_r = _hair(_fl(-1,0.015)) | group("Head")
+def _fl2(s,zb) = loft([(zb,_sec(s*0.268,-0.142,0.016,0.018,0.007)),(zb+0.04,_sec(s*0.270,-0.140,0.04,0.045,0.018)),(1.50,_sec(s*0.268,-0.11,0.052,0.075,0.024)),(1.66,_sec(s*0.262,-0.08,0.05,0.09,0.023))])
+sidelocks = _hairl(_fl2(1,1.33) | add(_fl2(-1,1.36))) | group("Head")
+
+# side-swept fringe: thick overlapping locks from a parting on her left
+def _sw(path,rx,ry,sc) = sweep(ellipse2d(rx,ry,segs=20), bezier(path,segs=18), scales=sc, cap="round", up=(0,-1,0))
+fringe1 = _hair(_sw([(0.125,-0.11,1.835),(0.05,-0.238,1.838),(-0.13,-0.25,1.775),(-0.25,-0.18,1.70)],0.075,0.047,[0.65,1.0,1.0,0.85,0.5])) | group("Head")
+fringe2 = _hairl(_sw([(0.13,-0.14,1.825),(0.06,-0.255,1.80),(-0.05,-0.262,1.71),(-0.175,-0.228,1.705)],0.058,0.042,[0.7,1.0,0.95,0.8,0.45])) | group("Head")
+fringe3 = _hairl(_sw([(0.085,-0.06,1.855),(-0.05,-0.19,1.87),(-0.20,-0.20,1.815),(-0.272,-0.12,1.70)],0.072,0.044,[0.65,1.0,1.0,0.85,0.5])) | group("Head")
+fringe4 = _hair(_sw([(0.085,-0.13,1.84),(0.185,-0.245,1.82),(0.255,-0.20,1.75),(0.262,-0.13,1.66)],0.066,0.044,[0.7,1.0,0.95,0.8,0.45])) | group("Head")
+swirl = _hairl(_sw([(0.11,-0.10,1.84),(0.15,0.02,1.87),(0.02,0.16,1.85),(-0.14,0.23,1.76)],0.055,0.028,[0.4,1.0,0.9,0.6,0.2]) | add(_sw([(0.14,-0.05,1.845),(0.235,0.04,1.835),(0.23,0.17,1.79),(0.16,0.25,1.69)],0.048,0.026,[0.4,1.0,0.9,0.6,0.2]))) | group("Head")
+wisps = _hair(_sw([(0.11,-0.19,1.81),(0.165,-0.258,1.75),(0.222,-0.222,1.678)],0.042,0.028,[0.8,1.0,0.3]) | add(_sw([(-0.11,-0.19,1.80),(-0.18,-0.252,1.74),(-0.248,-0.205,1.668)],0.04,0.028,[0.8,1.0,0.3]))) | group("Head")
+# little teal hair clip
+clip = _btn(_rb(0.215,-0.232,1.765,0.075,0.024,0.026,0.01) | rot(0,0,0)) | group("Head")
+

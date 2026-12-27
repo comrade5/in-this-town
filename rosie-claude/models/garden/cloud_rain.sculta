@@ -1,0 +1,20 @@
+# rain cloud: heavier, lower, more puffs
+_k = 0.024
+_v = 0.0145
+_c = sphere(0.215, at=(0.065, 0.01, 0.085))
+  | smooth_add(sphere(0.175, at=(-0.175, -0.01, 0.055)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.155, at=(-0.335, 0.02, -0.075)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.155, at=(0.29, 0.0, 0.005)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.110, at=(0.445, -0.01, -0.110)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.100, at=(-0.455, -0.02, -0.120)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.140, at=(-0.20, -0.135, -0.100)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.155, at=(0.04, -0.155, -0.085)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.125, at=(0.255, -0.140, -0.115)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.145, at=(0.16, 0.145, -0.060)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.135, at=(-0.10, 0.150, -0.065)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.105, at=(-0.31, 0.110, -0.125)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.105, at=(0.35, 0.095, -0.120)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.092, at=(-0.055, 0.03, 0.210)), _k, voxel_size=_v)
+cloud = _c | smooth_intersect(box(1.6, 1.1, 0.8, at=(0, 0, 0.205)), 0.055, voxel_size=_v)
+  | move(0, 0, -0.0585)
+  | mat("cloud_rain", color=(0.50, 0.58, 0.70), roughness=0.95)

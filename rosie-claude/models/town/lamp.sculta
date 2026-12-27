@@ -1,0 +1,28 @@
+units("m")
+def _iron(m) = m | mat("metal_lamp", color=(0.14,0.30,0.24), metallic=0.55, roughness=0.42)
+# base with rings, then tapered pole
+base = _iron(revolve([(0,0),(0.23,0),(0.245,0.015),(0.245,0.06),(0.225,0.08),(0.19,0.09),(0.185,0.13),(0.155,0.17),(0.12,0.30),(0.11,0.44),(0.13,0.46),(0.13,0.50),(0.10,0.53),(0.07,0.58),(0,0.60)], segs=32) | smooth(35))
+pole = _iron(revolve([(0,0.55),(0.084,0.55),(0.070,1.20),(0.056,2.22),(0,2.24)], segs=20))
+rings = _iron(union([torus(R, r, segs=28, rings=10) | move(0,0,z) for (R,r,z) in [(0.195,0.022,0.095),(0.125,0.020,0.455),(0.084,0.024,0.66),(0.074,0.022,1.22),(0.069,0.019,1.29),(0.060,0.026,2.10)]]))
+# flutes on the base
+_flute = tube([(0.152,0,0.17),(0.122,0,0.29),(0.112,0,0.43)], r=0.016)
+flutes = _iron(union([_flute | rot(0,0,45*i) for i in range(8)]))
+# cross bar (ladder rest) with knobs
+crossbar = _iron(union([cyl(0.018, 0.48, segs=12, axis=x, at=(0,0,2.06)), sphere(0.036, segs=14, rings=8) | move(-0.25,0,2.06), sphere(0.036, segs=14, rings=8) | move(0.25,0,2.06)]))
+# curled brackets under the lantern
+_scroll = union([tube(bezier([(0.04,0,2.08),(0.11,0,2.14),(0.18,0,2.20),(0.135,0,2.335)], segs=14), r=0.015), tube([(0.105 + (0.042-0.0025*i)*sin(i*40*pi/180), 0, 2.155 - (0.042-0.0025*i)*cos(i*40*pi/180)) for i in range(10)], r=0.010)])
+scrolls = _iron(union([_scroll | rot(0,0,90*i+45) for i in range(4)]))
+# lantern: tray, four corner posts, top frame, roof, finial
+collar = _iron(revolve([(0,2.19),(0.065,2.19),(0.075,2.24),(0.05,2.28),(0.09,2.31),(0,2.33)], segs=24))
+tray = _iron(box(0.30,0.30,0.055) | bevel(all, 0.018, segs=3) | move(0,0,2.34))
+_b = 0.125
+_t = 0.180
+posts = _iron(union([tube([(sx*_b, sy*_b, 2.35),(sx*_t, sy*_t, 2.74)], r=0.018) for sx in [-1,1] for sy in [-1,1]]))
+top_frame = _iron(box(0.43,0.43,0.050) | bevel(all, 0.018, segs=3) | move(0,0,2.755))
+_pane = sheet([[(-_b,0,2.36),(_b,0,2.36)],[(-_t,0,2.735),(_t,0,2.735)]], t=0.008)
+panes = union([sheet([[(-_b,-_b+0.004,2.36),(_b,-_b+0.004,2.36)],[(-_t,-_t+0.004,2.735),(_t,-_t+0.004,2.735)]], t=0.008) | rot(0,0,90*i) for i in range(4)]) | mat("glass_lamp", color=(1.0,0.90,0.62), alpha=0.28, roughness=0.08, emissive=(0.25,0.18,0.07), double_sided=true)
+def _quad(a) = rect2d(2*a, 2*a, r=0.03, segs=3)
+roof = _iron(loft([(2.772,_quad(0.245)),(2.80,_quad(0.24)),(2.85,_quad(0.15)),(2.905,_quad(0.085)),(2.925,_quad(0.075))]) | smooth(30))
+finial = _iron(union([cyl(0.045,0.03,segs=18,at=(0,0,2.93)), sphere(0.038, segs=18, rings=12) | move(0,0,2.965)]))
+socket = _iron(cyl(0.040,0.05,segs=16,at=(0,0,2.385)))
+bulb = revolve([(0,2.40),(0.030,2.41),(0.045,2.46),(0.070,2.53),(0.072,2.57),(0.055,2.62),(0.028,2.645),(0,2.65)], segs=24) | smooth(60) | mat("glass_bulb", color=(1.0,0.86,0.45), emissive=(1.0,0.72,0.28), roughness=0.3)

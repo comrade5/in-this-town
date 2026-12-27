@@ -1,0 +1,27 @@
+# daisy, 0.55 high, head tilted toward the viewer (-Y)
+def _pet(L, W) = sheet([[(x*W*w, 0.010*x*x + 0.020*v*v*v - 0.004, v*L) for x in [-1,-0.4,0.4,1]] for (v,w) in [(0,0.35),(0.35,0.85),(0.75,1.05),(1,0.45)]], t=0.008) | subsurf(1) | smooth(70)
+def _leaf(L, W, d) = sheet([[(x*W*w, 0.014*x*x*w + d*v*v, v*L) for x in [-1,0,1]] for (v,w) in [(0,0.15),(0.3,0.55),(0.65,1.0),(0.88,0.75),(1,0.12)]], t=0.008) | subsurf(1) | smooth(70)
+def _rib(L, d) = sweep(circle2d(0.0045, segs=5), [(0, d*v*v + 0.007, v*L) for v in [0,0.3,0.6,0.85]], cap="round")
+
+_top = (0, -0.035, 0.475)
+_stem = sweep(circle2d(0.011, segs=8), bezier([(0,0,0.011),(0.035,0.02,0.18),(-0.02,0.03,0.33),(0,-0.035,0.44)], segs=8), cap="round")
+_side = sweep(circle2d(0.007, segs=6), bezier([(0.012,0.018,0.17),(0.07,0.01,0.25),(0.085,-0.005,0.315)], segs=6), cap="round")
+stem = [_stem, _side] | mat("stem_green", color=(0.42,0.58,0.26), roughness=0.7)
+
+_outer = [_pet(0.105 + 0.006*sin(k*2.3), 0.028) | move(0,0,0.022) | rot(86 - 5*sin(k*1.7), 0, k*30) for k in range(12)]
+petals = _outer | rot(34,0,0) | move(0,-0.035,0.450) | mat("petal_white", color=(0.96,0.94,0.89), roughness=0.6)
+_dome = sphere(0.044, segs=14, rings=7) | scale(1,1,0.55) | move(0,0,0.010)
+_bumps = [icosphere(0.0100, subdiv=0) | move(0.041*sqrt((i+0.5)/19)*cos(i*2.39996), 0.041*sqrt((i+0.5)/19)*sin(i*2.39996), 0.013 + 0.022*sqrt(1-(i+0.5)/22)) for i in range(19)]
+centre = [_dome] + _bumps | rot(34,0,0) | move(0,-0.035,0.450) | smooth(180) | mat("petal_centre", color=(0.98,0.73,0.16), roughness=0.75)
+_cup = sphere(0.036, segs=10, rings=6) | scale(1,1,0.7) | move(0,0,-0.014) | rot(34,0,0) | move(0,-0.035,0.450)
+
+# closed bud on the side stem
+_bud = sphere(0.024, segs=10, rings=7) | scale(1,1,1.15) | move(0.086,-0.006,0.332)
+_sep = [_leaf(0.050, 0.014, 0.006) | rot(42,0,k*90 + 20) | move(0.086,-0.006,0.304) for k in range(4)]
+bud = _bud | mat("petal_white", color=(0.96,0.94,0.89), roughness=0.6)
+sepals = _sep + [_cup] | mat("leaf_sepal", color=(0.34,0.52,0.22), roughness=0.7)
+
+_leaves = [_leaf(L, 0.040, d) | rot(a,0,az) | move(0,0,0.028) for (L,a,az,d) in [(0.20,52,20,-0.05),(0.17,62,135,-0.045),(0.19,48,250,-0.05),(0.13,35,320,-0.03)]]
+_mid = [_leaf(0.10, 0.022, -0.02) | rot(50,0,100) | move(0.013,0.022,0.20)]
+leaves = _leaves + _mid | mat("leaf_green", color=(0.37,0.62,0.29), roughness=0.7)
+ribs = [_rib(L*0.95, d) | rot(a,0,az) | move(0,0,0.028) for (L,a,az,d) in [(0.20,52,20,-0.05),(0.17,62,135,-0.045),(0.19,48,250,-0.05)]] | mat("stem_light", color=(0.55,0.72,0.34), roughness=0.7)

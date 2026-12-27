@@ -1,0 +1,18 @@
+# happy white cloud: big round puffs, flat-ish underside
+_k = 0.022
+_v = 0.0125
+_c = sphere(0.200, at=(0.045, 0.0, 0.065))
+  | smooth_add(sphere(0.150, at=(-0.180, -0.01, 0.030)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.125, at=(-0.300, 0.015, -0.080)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.128, at=(0.265, 0.02, -0.005)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.095, at=(0.380, -0.02, -0.095)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.080, at=(-0.395, -0.02, -0.115)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.142, at=(-0.065, -0.130, -0.055)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.112, at=(0.180, -0.140, -0.090)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.130, at=(0.11, 0.135, -0.055)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.115, at=(-0.17, 0.125, -0.080)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.082, at=(-0.075, 0.02, 0.170)), _k, voxel_size=_v)
+  | smooth_add(sphere(0.070, at=(-0.245, -0.09, -0.110)), _k, voxel_size=_v)
+cloud = _c | smooth_intersect(box(1.4, 1.0, 0.8, at=(0, 0, 0.22)), 0.05, voxel_size=_v)
+  | scale(1, 1, 1.065) | move(0, 0, -0.0525)
+  | mat("cloud_white", color=(0.95, 0.96, 0.99), roughness=0.95)

@@ -1,0 +1,151 @@
+# house_a : hero house. front wall y=0, extends +Y, ground z=0
+units("m")
+def _h(i,j) = (sin(i*12.9898+j*78.233+0.71)*43758.5453) % 1
+def _box(sx,sy,sz,x,y,z,w=0.014) = box(sx,sy,sz) | bevel(all, w, segs=2) | move(x,y,z)
+def _plaster(m) = m | mat("plaster_ochre", color=(0.914,0.725,0.361), roughness=0.92)
+def _timber(m) = m | mat("wood_timber", color=(0.30,0.18,0.12), roughness=0.75)
+
+walls = _plaster(box(4.96,3.16,4.2, at=(0,1.61,2.5)) | bevel(all,0.02,segs=2))
+gables = _plaster(extrude2d([(0.05,4.55),(3.15,4.55),(3.15,4.8),(1.6,6.86),(0.05,4.8)], -2.47, 2.47, plane="yz"))
+
+# ---- timber frame
+def _beam(x0,z0,x1,z1,w=0.16,y=0.0) = box(sqrt((x1-x0)*(x1-x0)+(z1-z0)*(z1-z0)), 0.12, w) | bevel(all,0.022,segs=2) | rot(0, -atan2(z1-z0,x1-x0)*180/pi, 0) | move((x0+x1)/2, y, (z0+z1)/2)
+_posts = [_beam(x,0.52,x,4.6,0.16,-0.004) for x in [-2.42,-0.95,0.95,2.42]]
+_rails = [_beam(-2.53,2.55,2.53,2.55,0.17,-0.016), _beam(-2.53,4.57,2.53,4.57,0.18,-0.022), _beam(-2.53,0.6,-0.9,0.6,0.15,-0.01), _beam(0.9,0.6,2.53,0.6,0.15,-0.01)]
+_braces = [_beam(s*0.91,2.62,s*0.47,4.5,0.13,0.008) for s in [-1,1]]
+_side = [_box(0.12,0.16,4.08, s*2.49, y, 2.56, 0.02) for s in [-1,1] for y in [0.07,1.6,3.12]]
+_siderail = [_box(0.12,3.22,0.16, s*2.5, 1.6, z, 0.02) for s in [-1,1] for z in [0.6,2.55,4.57]]
+_gpost = [_box(0.1,0.14,1.95, s*2.475, 1.6, 5.6, 0.018) for s in [-1,1]]
+_gtie = [_box(0.1,1.6,0.13, s*2.478, 1.6, 5.55, 0.018) for s in [-1,1]]
+timber = _timber(_posts + _rails + _braces + _side + _siderail + _gpost + _gtie)
+
+# ---- stone base and steps
+base_core = box(5.0,3.16,0.52, at=(0,1.63,0.26)) | mat("stone_mortar", color=(0.47,0.43,0.39), roughness=0.95)
+_stone = box(0.43,0.14,0.25) | bevel(all,0.045,segs=2) | mat("stone_base", color=(0.66,0.61,0.55), roughness=0.9)
+_stone2 = box(0.43,0.14,0.25) | bevel(all,0.045,segs=2) | mat("stone_warm", color=(0.73,0.66,0.56), roughness=0.9)
+_slots = [(s*(0.86+i*0.45+(0.1 if k==1 else 0)), k) for s in [-1,1] for i in range(4) for k in range(2)]
+_at = [(x + (_h(x,k)-0.5)*0.02, -0.02 - _h(k,x)*0.02, 0.13+k*0.26) for (x,k) in _slots]
+stones_a = inst(_stone, at=[_at[i] for i in range(len(_at)) if i%3 != 1], name="stone_a")
+stones_b = inst(_stone2, at=[_at[i] for i in range(len(_at)) if i%3 == 1], name="stone_b")
+_sidest = [(s*2.49, 0.3+i*0.45, 0.13+k*0.26) for s in [-1,1] for i in range(7) for k in range(2)]
+stones_side = inst(_stone, at=_sidest, rot=[(0,0,90) for i in range(len(_sidest))], name="stone_side")
+steps = [_box(1.5,0.66,0.17, 0,-0.33,0.085, 0.035), _box(1.22,0.40,0.18, 0,-0.18,0.255, 0.035)] | mat("stone_step", color=(0.76,0.71,0.63), roughness=0.88)
+
+# ---- door
+def _arch(w,z0,h) = [(-w,z0),(w,z0)] + [(w*cos(pi*i/16), h+w*sin(pi*i/16)) for i in range(17)]
+door_frame = extrude2d(_arch(0.63,0.34,1.82), -0.13, 0.05, plane="xz") | cut(extrude2d(_arch(0.49,0.2,1.82), -0.3, 0.2, plane="xz")) | bevel(all,0.022,segs=2) | mat("stone_arch", color=(0.80,0.74,0.64), roughness=0.85)
+_leaf = extrude2d(_arch(0.50,0.34,1.82), -0.055, 0.04, plane="xz")
+_grooves = [box(0.018,0.04,2.3, at=(x,-0.056,1.3)) for x in [-0.3,-0.1,0.1,0.3]]
+door = _leaf | cut(_grooves) | mat("wood_door", color=(0.27,0.52,0.36), roughness=0.55)
+door_straps = [_box(0.72,0.03,0.07, -0.08,-0.068,z, 0.01) for z in [0.72,1.72]] | mat("metal_iron", color=(0.16,0.17,0.19), roughness=0.45, metallic=0.7)
+door_window = torus(0.15,0.033, segs=24, rings=8, at=(0,0,0)) | rot(90,0,0) | move(0,-0.062,2.02) | mat("wood_cream", color=(0.93,0.87,0.74), roughness=0.6)
+door_pane = cyl(0.14,0.03,segs=24) | rot(90,0,0) | move(0,-0.055,2.02) | mat("glass_window", color=(0.45,0.60,0.70), roughness=0.12)
+door_bars = [_box(0.29,0.02,0.025, 0,-0.075,2.02,0.006), _box(0.025,0.02,0.29, 0,-0.077,2.02,0.006)] | mat("wood_cream", color=(0.93,0.87,0.74), roughness=0.6)
+knocker = [torus(0.075,0.017, segs=20, rings=8) | rot(90,0,0) | move(0,-0.085,1.43), sphere(0.042, segs=12, at=(0,-0.07,1.52)), sphere(0.045, segs=12, at=(0.33,-0.085,1.18))] | mat("metal_brass", color=(0.90,0.68,0.27), roughness=0.3, metallic=0.85)
+
+lantern_iron = [_box(0.05,0.2,0.05, 0.76,-0.1,2.14, 0.012), _box(0.09,0.04,0.2, 0.76,-0.062,2.08, 0.012),
+  cone(0.13,0.03,0.11,segs=4) | rot(0,0,45) | align(z,min,2.02) | move(0.76,-0.2,0),
+  _box(0.16,0.16,0.035, 0.76,-0.2,1.765, 0.01),
+  sphere(0.025, segs=8, at=(0.76,-0.2,2.145))] + [_box(0.02,0.02,0.26, 0.76+sx*0.065, -0.2+sy*0.065, 1.9, 0.005) for sx in [-1,1] for sy in [-1,1]] | mat("metal_iron", color=(0.16,0.17,0.19), roughness=0.45, metallic=0.7)
+lantern_glow = box(0.11,0.11,0.23, at=(0.76,-0.2,1.9)) | bevel(all,0.02,segs=2) | mat("glass_lamp", color=(1.0,0.82,0.42), roughness=0.2, emissive=(0.9,0.6,0.2))
+
+# ---- windows (0.66 x 0.95), instanced
+_W = [(-1.68,1.55),(1.68,1.55),(-1.68,3.5),(1.68,3.5),(0,3.5)]
+_frame = box(0.70,0.13,0.99) | cut(box(0.55,0.3,0.84)) | bevel(all,0.018,segs=2) | add(box(0.045,0.05,0.86, at=(0,-0.025,0)) | bevel(all,0.01,segs=2)) | add(box(0.57,0.046,0.045, at=(0,-0.027,0.12)) | bevel(all,0.01,segs=2)) | mat("wood_cream", color=(0.93,0.87,0.74), roughness=0.6)
+_glass = box(0.58,0.03,0.87) | mat("glass_window", color=(0.45,0.60,0.70), roughness=0.12)
+_glint = extrude2d([(-0.22,0.02),(-0.12,0.02),(0.02,0.36),(-0.08,0.36)], -0.02, -0.012, plane="xz") | mat("glass_glint", color=(0.72,0.84,0.90), roughness=0.1)
+_curtain = extrude2d([(-0.275,-0.42),(-0.19,-0.42),(-0.21,-0.2),(-0.245,-0.1),(-0.17,0.06),(-0.09,0.25),(-0.04,0.42),(-0.275,0.42)], -0.024, -0.015, plane="xz") | add(extrude2d([(0.275,0.42),(0.04,0.42),(0.09,0.25),(0.17,0.06),(0.245,-0.1),(0.21,-0.2),(0.19,-0.42),(0.275,-0.42)], -0.024, -0.015, plane="xz")) | mat("cloth_curtain", color=(0.93,0.62,0.52), roughness=0.9)
+_sill = box(0.80,0.20,0.075) | bevel(all,0.022,segs=2) | mat("stone_step", color=(0.76,0.71,0.63), roughness=0.88)
+_lintel = box(0.82,0.16,0.1) | bevel(all,0.025,segs=2) | mat("wood_timber", color=(0.30,0.18,0.12), roughness=0.75)
+frames = inst(_frame, at=[(x,-0.02,z) for (x,z) in _W], name="win_frame")
+glass = inst(_glass, at=[(x,0.0,z) for (x,z) in _W], name="win_glass")
+curtains = inst(_curtain, at=[(x,0.0,z) for (x,z) in _W], name="curtain")
+glints = inst(_glint, at=[(x,-0.012,z) for (x,z) in _W], name="glint")
+sills = inst(_sill, at=[(x,-0.055,z-0.52) for (x,z) in _W], name="sill")
+lintels = inst(_lintel, at=[(x,-0.03,z+0.54) for (x,z) in _W], name="lintel")
+
+_sb = box(0.29,0.035,0.97) | bevel(all,0.01,segs=2)
+_stiles = [_box(0.045,0.04,0.97, x,-0.028,0, 0.012) for x in [-0.122,0.122]] + [_box(0.22,0.04,0.07, 0,-0.028,z, 0.012) for z in [-0.45,0.02,0.45]]
+_slats = [box(0.21,0.022,0.062) | bevel(all,0.007,segs=1) | rot(-28,0,0) | move(0,-0.026,z) for z in [-0.36,-0.28,-0.20,-0.12,-0.05,0.11,0.19,0.27,0.36]]
+_shut = add(_sb, _stiles + _slats) | mat("wood_sage", color=(0.52,0.64,0.47), roughness=0.65)
+_shats = [(x+s*0.505, -0.052, z) for (x,z) in _W if x != 0 for s in [-1,1]]
+shutters = inst(_shut, at=_shats, name="shutter")
+
+# ---- flower boxes
+_fb = box(0.80,0.22,0.2) | bevel(all,0.028,segs=2) | add(box(0.84,0.25,0.045, at=(0,0,0.09)) | bevel(all,0.015,segs=2)) | mat("wood_box", color=(0.62,0.36,0.22), roughness=0.7)
+_brk = box(0.06,0.17,0.14) | bevel(all,0.02,segs=2) | mat("wood_timber", color=(0.30,0.18,0.12), roughness=0.75)
+_bz = [(x, z-0.69) for (x,z) in _W]
+boxes = inst(_fb, at=[(x,-0.17,z) for (x,z) in _bz], name="flowerbox")
+brackets = inst(_brk, at=[(x+s*0.28,-0.1,z-0.14) for (x,z) in _bz for s in [-1,1]], name="bracket")
+
+_leafA = icosphere(0.095, subdiv=1) | scale(1,0.8,0.65) | mat("leaf_a", color=(0.31,0.57,0.27), roughness=0.75) | smooth(60)
+_leafB = icosphere(0.08, subdiv=1) | scale(1,0.55,0.8) | mat("leaf_b", color=(0.47,0.68,0.31), roughness=0.75) | smooth(60)
+_LP = [(x-0.36+i*0.08+(_h(i,z+x)-0.5)*0.04, -0.18+(_h(x+i,z)-0.5)*0.09, z+0.12+_h(z,i+x)*0.05) for (x,z) in _bz for i in range(10)]
+leaves_a = inst(_leafA, at=_LP, rot=[(_h(i,1)*40-20, _h(i,2)*60-30, _h(i,3)*180) for i in range(len(_LP))], name="leaf_big")
+_LQ = [(x-0.36+i*0.09, -0.30+_h(i,z)*0.035, z+0.1+_h(x,i)*0.09-(0.17 if i%4==1 else 0)-(0.09 if i%4==3 else 0)) for (x,z) in _bz for i in range(9)]
+leaves_b = inst(_leafB, at=_LQ, rot=[(_h(i,4)*50-25, _h(i,5)*80-40, _h(i,6)*60-30) for i in range(len(_LQ))], name="leaf_small")
+
+# blossom faces -Y
+def _petals(r) = [icosphere(r, subdiv=1) | scale(1,0.55,1) | move(cos(k*2*pi/5)*r*1.05, 0, sin(k*2*pi/5)*r*1.05) for k in range(5)]
+_f0 = _petals(0.040) | mat("petal_coral", color=(0.93,0.37,0.36), roughness=0.6) | smooth(60)
+_f1 = _petals(0.040) | mat("petal_pink", color=(0.96,0.62,0.73), roughness=0.6) | smooth(60)
+_f2 = _petals(0.040) | mat("petal_cream", color=(0.97,0.93,0.80), roughness=0.6) | smooth(60)
+_f3 = _petals(0.040) | mat("petal_violet", color=(0.61,0.49,0.82), roughness=0.6) | smooth(60)
+_eye = icosphere(0.028, subdiv=1) | mat("petal_yellow", color=(0.98,0.77,0.22), roughness=0.6) | smooth(60)
+_FP = [(x-0.33+i*0.11+(_h(i,x)-0.5)*0.05, -0.30-_h(i,z)*0.04, z+0.17+(0.1 if i%2==0 else 0)+(_h(z,i)-0.5)*0.04) for (x,z) in _bz for i in range(7)]
+def _pick(k) = [_FP[i] for i in range(len(_FP)) if (i*3+i//7)%4 == k]
+fl0 = inst(_f0, at=_pick(0), name="flower_coral")
+fl1 = inst(_f1, at=_pick(1), name="flower_pink")
+fl2 = inst(_f2, at=_pick(2), name="flower_cream")
+fl3 = inst(_f3, at=_pick(3), name="flower_violet")
+eyes = inst(_eye, at=[(x,y-0.03,z) for (x,y,z) in _FP], name="flower_eye")
+
+# ---- roof: ridge (y=1.6,z=7.0), eaves (y=-0.35 / 3.55, z=4.45)
+_k = 2.55/1.95
+_a = atan(_k)*180/pi
+_ca = 1.95/sqrt(1.95*1.95+2.55*2.55)
+_sa = 2.55/sqrt(1.95*1.95+2.55*2.55)
+roof_deck = extrude2d([(-0.33,4.33),(-0.33,4.45),(1.6,6.98),(3.55,4.45),(3.55,4.33),(1.6,6.84)], -2.7, 2.7, plane="yz") | mat("tile_dark", color=(0.62,0.27,0.19), roughness=0.75)
+_tp = extrude2d([(-0.146,0.34),(-0.146,0.085)] + [(-0.146*cos(pi*i/8), 0.085-0.085*sin(pi*i/8)) for i in range(1,8)] + [(0.146,0.085),(0.146,0.34)], 0.0, 0.048) | bevel(all,0.014,segs=1)
+_t0 = _tp | mat("tile_terra", color=(0.80,0.37,0.24), roughness=0.65)
+_t1 = _tp | mat("tile_light", color=(0.87,0.47,0.29), roughness=0.65)
+_t2 = _tp | mat("tile_dark", color=(0.62,0.27,0.19), roughness=0.7)
+_R = [(i,r) for r in range(13) for i in range(18) if not (r%2==1 and i==17)]
+def _tpos(i,r) = (-2.566+i*0.302+(0.151 if r%2==1 else 0), -0.35+(r*0.24-0.04)*_ca-0.036*_sa, 4.45+(r*0.24-0.04)*_sa+0.036*_ca)
+def _trot(i,r) = (_a-3.6+(_h(i,r)-0.5)*1.6, (_h(r,i)-0.5)*3, (_h(i+9,r)-0.5)*2.4)
+def _kind(i,r) = 0 if _h(i+31,r+7) < 0.5 else (1 if _h(i+31,r+7) < 0.78 else 2)
+tiles_a = inst(_t0, at=[_tpos(i,r) for (i,r) in _R if _kind(i,r)==0], rot=[_trot(i,r) for (i,r) in _R if _kind(i,r)==0], name="tile_a")
+tiles_b = inst(_t1, at=[_tpos(i,r) for (i,r) in _R if _kind(i,r)==1], rot=[_trot(i,r) for (i,r) in _R if _kind(i,r)==1], name="tile_b")
+tiles_c = inst(_t2, at=[_tpos(i,r) for (i,r) in _R if _kind(i,r)==2], rot=[_trot(i,r) for (i,r) in _R if _kind(i,r)==2], name="tile_c")
+_rt = cyl(0.13,0.40,segs=16,axis=x) | bevel(all,0.025,segs=2) | mat("tile_light", color=(0.87,0.47,0.29), roughness=0.65)
+ridge = inst(_rt, at=[(-2.52+i*0.36, 1.6, 7.0+(i%2)*0.012) for i in range(15)], name="ridge_tile")
+_barge = [_box(0.11, 3.34, 0.17, 0,0,0, 0.028) | rot(s*_a,0,0) | move(x, 1.6-s*0.985, 5.67) for x in [-2.75,2.75] for s in [-1,1]]
+barge = _timber(_barge)
+eave_board = _timber([_box(5.5,0.09,0.11, 0, y, 4.37, 0.025) for y in [-0.31,3.51]])
+rafter_ends = _timber([_box(0.11,0.34,0.13, -2.25+i*0.5, -0.17, 4.47, 0.022) for i in range(10)])
+
+# ---- chimney
+chim_core = box(0.54,0.50,2.0, at=(-1.55,2.05,6.55)) | mat("stone_mortar", color=(0.47,0.43,0.39), roughness=0.95)
+_br = box(0.27,0.085,0.125) | bevel(all,0.018,segs=1) | mat("tile_brick", color=(0.70,0.33,0.25), roughness=0.85)
+_cr = [(j,i) for j in range(10) for i in range(2)]
+_bf = [(-1.55-0.135+i*0.275+(0.02 if j%2 else -0.02), y, 6.1+j*0.148) for (j,i) in _cr for y in [1.80,2.30]]
+_bs = [(x, 2.05-0.125+i*0.255+(0.015 if j%2 else -0.015), 6.1+j*0.148) for (j,i) in _cr for x in [-1.805,-1.295]]
+bricks = inst(_br, at=_bf, name="brick_face")
+bricks_s = inst(_br | scale(0.9,1,1), at=_bs, rot=[(0,0,90) for q in _bs], name="brick_side")
+chim_cap = [_box(0.70,0.66,0.11, -1.55,2.05,7.58, 0.028)] | mat("stone_step", color=(0.76,0.71,0.63), roughness=0.88)
+chim_pots = [cyl(0.085,0.26,segs=16,at=(x,2.05,7.74)) | bevel(all,0.02,segs=2) for x in [-1.69,-1.41]] | mat("clay_pot", color=(0.78,0.43,0.28), roughness=0.8)
+
+# ---- dormer (x=1.05)
+_dx = 1.05
+dormer_body = _plaster(extrude2d([(_dx-0.42,5.15),(_dx+0.42,5.15),(_dx+0.42,6.05),(_dx,6.43),(_dx-0.42,6.05)], 0.34, 1.3, plane="xz"))
+dormer_trim = _timber([_box(0.09,0.09,0.95, _dx+s*0.40,0.345,5.58, 0.018) for s in [-1,1]] + [_box(0.94,0.14,0.09, _dx,0.32,5.17, 0.022)])
+_dl = sqrt(0.56*0.56+0.50*0.50)
+_da = atan2(0.50,0.56)*180/pi
+_dr = [box(_dl+0.04,1.2,0.085) | bevel(all,0.022,segs=2) | rot(0,s*_da,0) | move(_dx+s*0.27, 0.79, 6.27) for s in [-1,1]]
+dormer_roof = _dr | mat("tile_dark", color=(0.62,0.27,0.19), roughness=0.75)
+_dt = box(0.2,0.215,0.045) | bevel(all,0.022,segs=2) | mat("tile_terra", color=(0.80,0.37,0.24), roughness=0.65)
+_DT = [(s,c,q) for s in [-1,1] for c in range(3) for q in range(6)]
+dormer_tiles = inst(_dt, at=[(_dx+s*((c*0.19+0.08)*0.746+0.04), 0.28+q*0.2, 6.55-(c*0.19+0.08)*0.666+0.045) for (s,c,q) in _DT], rot=[(0, s*(_da+3), 0) for (s,c,q) in _DT], name="dormer_tile")
+dormer_ridge = cyl(0.075,1.24,segs=12,axis=y) | bevel(all,0.02,segs=2) | move(_dx,0.79,6.57) | mat("tile_light", color=(0.87,0.47,0.29), roughness=0.65)
+_dw = inst(_frame, at=[(_dx,0.33,5.72)], scale=[(0.72,0.8,0.62)], name="dormer_frame")
+_dg = inst(_glass, at=[(_dx,0.335,5.72)], scale=[(0.72,1,0.62)], name="dormer_glass")

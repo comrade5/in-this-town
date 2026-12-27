@@ -1,0 +1,47 @@
+{
+  "garden-tree": {
+    "file": "garden-tree.glb",
+    "sizeXYZ": [
+      1.322,
+      4.109,
+      1.384
+    ],
+    "root": "Garden_tree"
+  },
+  "forest-tree": {
+    "file": "forest-tree.glb",
+    "sizeXYZ": [
+      3.698,
+      5.413,
+      3.028
+    ],
+    "root": "Forest_tree"
+  },
+  "gabled-house": {
+    "file": "gabled-house.glb",
+    "sizeXYZ": [
+      6.15,
+      8.615,
+      5.025
+    ],
+    "root": "Gabled_town_house"
+  },
+  "backpack": {
+    "file": "backpack.glb",
+    "sizeXYZ": [
+      0.555,
+      0.783,
+      0.356
+    ],
+    "root": "Backpack_mount"
+  },
+  "flashlight": {
+    "file": "flashlight.glb",
+    "sizeXYZ": [
+      0.204,
+      0.402,
+      0.204
+    ],
+    "root": "Flashlight_grip"
+  }
+}

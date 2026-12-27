@@ -1,0 +1,18 @@
+# bigleaf, 0.7 high: clump of five large arching leaves with middle rib and veins
+# arch profile: (out, up, half width, cup)
+_P = [(0.00,0.00,0.07,0.0),(0.05,0.30,0.11,0.2),(0.13,0.55,0.62,0.8),(0.30,0.80,1.00,1.0),(0.52,0.92,0.98,1.0),(0.74,0.89,0.72,0.8),(0.90,0.77,0.40,0.5),(1.00,0.64,0.03,0.0)]
+def _blade(L, H, W) = sheet([[(x*W*w, -L*o, H*u + 0.045*c*x*x + 0.007*sin(o*26 + x*2)*abs(x) - 0.008*c*(1-abs(x))) for x in [-1,-0.55,0,0.55,1]] for (o,u,w,c) in _P], t=0.011) | subsurf(1) | smooth(70)
+def _rib(L, H) = sweep(circle2d(0.011, segs=6), [(0, -L*o + 0.008*(1-u), H*u - 0.008*c + 0.010*u) for (o,u,w,c) in _P if o < 0.95], cap="round", scales=[1.3,1.15,1.0,0.85,0.68,0.5,0.3])
+def _vein(L, H, W, o, u, o2, u2, s, w) = sweep(circle2d(0.0048, segs=4), [(0, -L*o, H*u + 0.003), (s*W*w*0.42, -L*(o+o2)/2 - 0.012, H*(u+u2)/2 + 0.008), (s*W*w*0.64, -L*o2 - 0.012, H*u2 + 0.018)], scales=[1,0.75,0.35])
+def _veins(L, H, W) = [_vein(L,H,W,o,u,o2,u2,s,w) for (o,u,o2,u2,w) in [(0.20,0.67,0.33,0.83,0.95),(0.36,0.845,0.50,0.915,1.0),(0.52,0.92,0.66,0.905,0.85),(0.68,0.90,0.80,0.845,0.65)] for s in [-1,1]]
+
+# length, height, half width, azimuth
+_A = [(0.46,0.62,0.135,8)]
+_B = [(0.36,0.73,0.125,152),(0.40,0.50,0.12,-82)]
+_C = [(0.42,0.45,0.12,78),(0.30,0.56,0.11,-148)]
+leaves = [_blade(L,H,W) | rot(0,0,a) | move(0.018*sin(a*pi/180), -0.018*cos(a*pi/180), 0.015) for (L,H,W,a) in _A + _B] | mat("leaf_green", color=(0.29,0.55,0.27), roughness=0.65)
+leaves_light = [_blade(L,H,W) | rot(0,0,a) | move(0.018*sin(a*pi/180), -0.018*cos(a*pi/180), 0.015) for (L,H,W,a) in _C] | mat("leaf_light", color=(0.42,0.66,0.30), roughness=0.65)
+ribs = [_rib(L,H) | rot(0,0,a) | move(0.018*sin(a*pi/180), -0.018*cos(a*pi/180), 0.015) for (L,H,W,a) in _A + _B + _C] | smooth(60) | mat("stem_light", color=(0.60,0.74,0.36), roughness=0.65)
+veins = [_veins(L,H,W) | rot(0,0,a) | move(0.018*sin(a*pi/180), -0.018*cos(a*pi/180), 0.015) for (L,H,W,a) in _A + _B + _C] | smooth(60) | mat("stem_vein", color=(0.50,0.69,0.33), roughness=0.65)
+_sh = [sweep(circle2d(0.012, segs=6), [(0,0,0.012), (0.02,-0.01,0.09), (0.035,-0.02,0.16)], cap="round", scales=[1.2,0.8,0.15]) | rot(0,0,a) | move(0,0,0.006) for a in [40,190,300]]
+shoots = _sh | smooth(60) | mat("stem_green", color=(0.46,0.64,0.28), roughness=0.7)
